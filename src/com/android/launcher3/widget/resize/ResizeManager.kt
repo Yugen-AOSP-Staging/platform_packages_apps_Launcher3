@@ -84,7 +84,6 @@ class ResizeManager(
                 )
             else widgetView.appWidgetInfo as? LauncherAppWidgetProviderInfo
 
-        val resizeMode = widgetProviderInfo?.resizeMode ?: 0
         val idp = cellLayout.context.appComponent.idp
         resizeConstraints =
             ResizeConstraints(
@@ -94,10 +93,9 @@ class ResizeManager(
                 maxVSpan = widgetProviderInfo?.maxSpanY ?: itemInfo.spanY,
                 cellCountX = idp.numRows,
                 cellCountY = idp.numColumns,
-                horizontalResizeModeEnabled =
-                    resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL != 0,
-                verticalResizeModeEnabled =
-                    resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0,
+                // Allow resizing any widget, regardless of its declared resize mode.
+                horizontalResizeModeEnabled = true,
+                verticalResizeModeEnabled = true,
             )
 
         initializeWidgetViewForResize(itemInfo)
