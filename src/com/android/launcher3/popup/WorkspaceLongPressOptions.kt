@@ -141,7 +141,8 @@ object WorkspaceLongPressOptions {
     }
 
     private fun MutableList<PopupData>.addWidgetsOption(ctx: Context) {
-        if (ctx.resources.getBoolean(R.bool.config_widgets_enabled)) {
+        if (ctx.resources.getBoolean(R.bool.config_widgets_enabled) &&
+            Utilities.isWorkspaceEditAllowed(ctx)) {
             add(
                 PopupData(
                     R.drawable.ic_widget,
