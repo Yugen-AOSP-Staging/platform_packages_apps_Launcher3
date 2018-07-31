@@ -16,6 +16,7 @@
 
 package com.android.launcher3.settings;
 
+import static android.os.Process.myUserHandle;
 import static android.provider.Settings.Global.DEVELOPMENT_SETTINGS_ENABLED;
 
 import static androidx.preference.PreferenceFragmentCompat.ARG_PREFERENCE_ROOT;
@@ -30,6 +31,7 @@ import static com.android.launcher3.util.PackageManagerHelper.loadPackageName;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.content.pm.LauncherApps;
 import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Bundle;
@@ -91,6 +93,8 @@ public class SettingsActivity extends FragmentActivity
     public static final String HOME_SEARCH_BAR_SETTINGS = "home_search_bar_settings";
     public static final String KEY_SEARCH_PROVIDER = "pref_search_provider";
     public static final String KEY_CUSTOMIZE_SEARCH = "pref_customize_search_bar";
+    private static final String KEY_MINUS_ONE = "pref_enable_minus_one";
+    private static final String SEARCH_PACKAGE = "com.google.android.googlequicksearchbox";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -323,6 +327,7 @@ public class SettingsActivity extends FragmentActivity
          * will remove that preference from the list.
          */
         protected boolean initPreference(Preference preference) {
+            LauncherApps launcherApps = getContext().getSystemService(LauncherApps.class);
             LauncherDisplayInfo info = DisplayController.INSTANCE.get(getContext()).getInfo();
             switch (preference.getKey()) {
                 case NOTIFICATION_DOTS_PREFERENCE_KEY:
@@ -378,6 +383,9 @@ public class SettingsActivity extends FragmentActivity
                 }
                 case HOME_SEARCH_BAR_SETTINGS:
                     return Flags.enableFixedQsbAtBottom();
+                case KEY_MINUS_ONE:
+                    return launcherApps != null &&
+                            launcherApps.isPackageEnabled(SEARCH_PACKAGE, myUserHandle());
             }
             return true;
         }
