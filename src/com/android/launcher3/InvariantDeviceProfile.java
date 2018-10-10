@@ -22,6 +22,8 @@ import static com.android.launcher3.LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE;
 import static com.android.launcher3.LauncherPrefs.FIXED_LANDSCAPE_MODE;
 import static com.android.launcher3.LauncherPrefs.GRID_NAME;
 import static com.android.launcher3.LauncherPrefs.NON_FIXED_LANDSCAPE_GRID_NAME;
+import static com.android.launcher3.LauncherPrefs.SHOW_DESKTOP_LABELS;
+import static com.android.launcher3.LauncherPrefs.SHOW_DRAWER_LABELS;
 import static com.android.launcher3.LauncherPrefs.SHOW_QSB_ON_HOMESCREEN;
 import static com.android.launcher3.LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN;
 import static com.android.launcher3.Utilities.dpiFromPx;
@@ -252,18 +254,27 @@ public class InvariantDeviceProfile {
                 onConfigChanged();
             } else if (ALLAPPS_THEMED_ICONS.getSharedPrefKey().equals(key)) {
                 onConfigChanged();
+            } else if (SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key) ||
+                    SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key)) {
+                onConfigChanged();
             }
         };
         prefs.addListener(prefListener,
                 FIXED_LANDSCAPE_MODE,
                 ENABLE_TWOLINE_ALLAPPS_TOGGLE,
                 WORKSPACE_ITEMS_LABEL_HIDDEN,
-                SHOW_QSB_ON_HOMESCREEN);
+                SHOW_QSB_ON_HOMESCREEN,
+                ALLAPPS_THEMED_ICONS,
+                SHOW_DESKTOP_LABELS,
+                SHOW_DRAWER_LABELS);
         lifeCycle.addCloseable(() -> prefs.removeListener(prefListener,
                 FIXED_LANDSCAPE_MODE,
                 ENABLE_TWOLINE_ALLAPPS_TOGGLE,
                 WORKSPACE_ITEMS_LABEL_HIDDEN,
-                SHOW_QSB_ON_HOMESCREEN));
+                SHOW_QSB_ON_HOMESCREEN,
+                ALLAPPS_THEMED_ICONS,
+                SHOW_DESKTOP_LABELS,
+                SHOW_DRAWER_LABELS));
 
         SimpleBroadcastReceiver localeReceiver = new SimpleBroadcastReceiver(context,
                 mMainExecutor, i -> onConfigChanged());
