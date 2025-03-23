@@ -255,6 +255,15 @@ android_library {
     ],
 }
 
+// Extra privileged permission whitelist for Launcher3 app.
+prebuilt_etc {
+    name: "privapp_whitelist_com.android.launcher3-extra",
+    system_ext_specific: true,
+    sub_dir: "permissions",
+    src: "com.android.launcher3-extra.xml",
+    filename_from_src: true,
+}
+
 // For code that is only to be compiled in Launcher3.
 // @TODO(b/501176198)
 filegroup {
@@ -370,6 +379,7 @@ android_app {
     ],
     required: [
         "privapp_whitelist_com.android.launcher3",
+        "privapp_whitelist_com.android.launcher3-extra",
         "launcher.quickstep.protolog.pb",
     ],
 
@@ -413,7 +423,10 @@ android_app {
         "Launcher3",
         "Launcher3QuickStep",
     ],
-    required: ["privapp_whitelist_com.android.launcher3"],
+    required: [
+        "privapp_whitelist_com.android.launcher3",
+        "privapp_whitelist_com.android.launcher3-extra",
+    ],
 
     manifest: "go/AndroidManifest.xml",
     jacoco: {
