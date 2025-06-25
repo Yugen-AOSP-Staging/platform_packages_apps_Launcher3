@@ -27,6 +27,8 @@
         launcher:numHotseatIcons="2"
         launcher:dbFile="launcher_2_by_2.db"
         launcher:defaultLayoutId="@xml/default_workspace_2x2"
+        launcher:startAlignTaskbar="true"
+        launcher:startAlignTaskbarLandscape="true"
         launcher:deviceCategory="phone" >
 
         <display-option
@@ -65,6 +67,8 @@
         launcher:numHotseatIcons="3"
         launcher:dbFile="launcher_3_by_3.db"
         launcher:defaultLayoutId="@xml/default_workspace_3x3"
+        launcher:startAlignTaskbar="true"
+        launcher:startAlignTaskbarLandscape="true"
         launcher:deviceCategory="phone"
         >
 
@@ -95,6 +99,8 @@
         launcher:dbFile="launcher_4_by_5.db"
         launcher:inlineNavButtonsEndSpacing="@dimen/taskbar_button_margin_split"
         launcher:defaultLayoutId="@xml/default_workspace_4x5"
+        launcher:startAlignTaskbar="true"
+        launcher:startAlignTaskbarLandscape="true"
         launcher:deviceCategory="phone|multi_display"
         launcher:numAllAppsRowsForCellHeightCalculation="6"
         >
@@ -147,6 +153,8 @@
         launcher:dbFile="launcher.db"
         launcher:inlineNavButtonsEndSpacing="@dimen/taskbar_button_margin_split"
         launcher:defaultLayoutId="@xml/default_workspace_5x5"
+        launcher:startAlignTaskbar="true"
+        launcher:startAlignTaskbarLandscape="true"
         launcher:deviceCategory="phone|multi_display"
         launcher:numAllAppsRowsForCellHeightCalculation="7"
         >
@@ -183,6 +191,8 @@
         launcher:numHotseatIcons="5"
         launcher:dbFile="launcher_5_by_6.db"
         launcher:defaultLayoutId="@xml/default_workspace_5x6"
+        launcher:startAlignTaskbar="true"
+        launcher:startAlignTaskbarLandscape="true"
         launcher:deviceCategory="phone|multi_display" >
 
         <display-option
@@ -193,6 +203,8 @@
             launcher:iconTextSize="12.0"
             launcher:allAppsBorderSpace="16"
             launcher:allAppsCellHeight="104"
+            launcher:startAlignTaskbar="true"
+            launcher:startAlignTaskbarLandscape="true"
             launcher:canBeDefault="true" />
 
     </grid-option>
@@ -206,6 +218,8 @@
         launcher:numHotseatIcons="5"
         launcher:dbFile="launcher_5_by_7.db"
         launcher:defaultLayoutId="@xml/default_workspace_5x7"
+        launcher:startAlignTaskbar="true"
+        launcher:startAlignTaskbarLandscape="true"
         launcher:deviceCategory="phone|multi_display" >
 
         <display-option
@@ -216,6 +230,8 @@
             launcher:iconTextSize="12.0"
             launcher:allAppsBorderSpace="16"
             launcher:allAppsCellHeight="104"
+            launcher:startAlignTaskbar="true"
+            launcher:startAlignTaskbarLandscape="true"
             launcher:canBeDefault="true" />
 
     </grid-option>
@@ -287,6 +303,8 @@
         launcher:numHotseatIcons="6"
         launcher:dbFile="launcher_6_by_6.db"
         launcher:defaultLayoutId="@xml/default_workspace_6x6"
+        launcher:startAlignTaskbar="true"
+        launcher:startAlignTaskbarLandscape="true"
         launcher:deviceCategory="phone|multi_display" >
 
         <display-option
@@ -297,6 +315,8 @@
             launcher:iconTextSize="12.0"
             launcher:allAppsBorderSpace="16"
             launcher:allAppsCellHeight="104"
+            launcher:startAlignTaskbar="true"
+            launcher:startAlignTaskbarLandscape="true"
             launcher:canBeDefault="true" />
 
     </grid-option>
