@@ -386,26 +386,15 @@ object WorkspaceLongPressOptions {
      */
     private fun startWallpaperPicker(ac: ActivityContext, v: View) {
         val launcher = ac as? Launcher ?: return
-        if (!Utilities.isWallpaperAllowed(launcher)) {
-            val message =
-                if (launcher.stringCache != null) launcher.stringCache!!.disabledByAdminMessage
-                else launcher.getString(R.string.msg_disabled_by_admin)
-            Toast.makeText(launcher, message, Toast.LENGTH_SHORT).show()
-            return
-        }
         val intent =
-            Intent(Intent.ACTION_SET_WALLPAPER)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                .putExtra(EXTRA_WALLPAPER_OFFSET, launcher.workspace.wallpaperOffsetForCenterPage)
-                .putExtra(EXTRA_WALLPAPER_LAUNCH_SOURCE, "app_launched_launcher")
-                .putExtra(EXTRA_WALLPAPER_FLAVOR, "focus_wallpaper")
-        if (launcher.resources.getBoolean(R.bool.desktop_form_factor)) {
-            intent.putExtra(EXTRA_WALLPAPER_DESTINATION, DESTINATION_WALLPAPER_CATEGORIES)
-        }
-        val pickerPackage = launcher.getString(R.string.wallpaper_picker_package)
-        if (!TextUtils.isEmpty(pickerPackage)) {
-            intent.setPackage(pickerPackage)
-        }
+            Intent().apply {
+                setClassName(
+                    "com.android.axion.themepicker",
+                    "com.android.axion.themepicker.ui.MainActivity",
+                )
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                putExtra("is_launch_extra", true)
+            }
         launcher.startActivitySafely(
             v,
             intent,
