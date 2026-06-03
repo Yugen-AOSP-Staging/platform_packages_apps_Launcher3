@@ -38,8 +38,16 @@ public class StateManagerProtoLogProxy {
         return IS_STATE_MANAGER_PROTOLOG_ENABLED && isProtoLogInitialized();
     }
 
+    public static boolean isEnabled() {
+        return willProtoLog() || isLoggingToLogcat();
+    }
+
+    public static boolean isLoggingToLogcat() {
+        return IS_STATE_MANAGER_PROTOLOG_ENABLED && PROTO_LOG_GROUP.isLogToLogcat();
+    }
+
     private static void logToLogcatIfNeeded(String message, Object... args) {
-        if (!willProtoLog() || !LAUNCHER_STATE_MANAGER.isLogToLogcat()) {
+        if (!willProtoLog() && isLoggingToLogcat()) {
             Log.d(LAUNCHER_STATE_MANAGER.getTag(), String.format(message, args));
         }
     }
