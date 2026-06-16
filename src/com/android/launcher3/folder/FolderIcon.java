@@ -241,8 +241,11 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         }
         icon.mFolderName.setCompoundDrawablePadding(0);
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) icon.mFolderName.getLayoutParams();
-        lp.topMargin = grid.getWorkspaceProfile().getIconSizePx()
-                + grid.getWorkspaceProfile().getIconDrawablePaddingPx();
+        lp.topMargin = AxFolderExt.isAllAppsFolder(folderInfo)
+                ? grid.getAllAppsProfile().getIconSizePx()
+                        + grid.getAllAppsProfile().getIconDrawablePaddingPx()
+                : grid.getWorkspaceProfile().getIconSizePx()
+                        + grid.getWorkspaceProfile().getIconDrawablePaddingPx();
 
         icon.setTag(folderInfo);
         icon.setOnClickListener(activity.getItemOnClickListener());
@@ -674,10 +677,13 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        boolean shouldCenterIcon = mActivity.getDeviceProfile().getWorkspaceProfile()
-                .getIconCenterVertically();
+        boolean isAllAppsFolder = AxFolderExt.isAllAppsFolder(mInfo);
+        boolean shouldCenterIcon = isAllAppsFolder
+                || mActivity.getDeviceProfile().getWorkspaceProfile().getIconCenterVertically();
         if (shouldCenterIcon) {
-            int iconSize = mActivity.getDeviceProfile().getWorkspaceProfile().getIconSizePx();
+            int iconSize = isAllAppsFolder
+                    ? mActivity.getDeviceProfile().getAllAppsProfile().getIconSizePx()
+                    : mActivity.getDeviceProfile().getWorkspaceProfile().getIconSizePx();
             Paint.FontMetrics fm = mFolderName.getPaint().getFontMetrics();
             int cellHeightPx = iconSize + mFolderName.getCompoundDrawablePadding()
                     + (int) Math.ceil(fm.bottom - fm.top);

@@ -118,6 +118,7 @@ public class SettingsActivity extends FragmentActivity
     private static final String KEY_SCREEN_SEARCH = "settings_screen_search";
     private static final String KEY_SCREEN_NOTIFICATIONS = "settings_screen_notifications";
     private static final String KEY_SCREEN_PRIVACY = "settings_screen_privacy";
+    private static final String KEY_ALL_APPS_FOLDER_SETTINGS = "pref_all_apps_folder_settings";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -484,6 +485,9 @@ public class SettingsActivity extends FragmentActivity
                 case SHOW_HOTSEAT_QSB_KEY:
                     return launcherApps != null &&
                             launcherApps.isPackageEnabled(SEARCH_PACKAGE, myUserHandle());
+                case KEY_ALL_APPS_FOLDER_SETTINGS:
+                    bindSettingsScreenPreference(preference, KEY_ALL_APPS_FOLDER_SETTINGS);
+                    return true;
             }
             return true;
         }
