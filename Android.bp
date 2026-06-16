@@ -350,6 +350,8 @@ android_library {
     static_libs: [
         "dynamiccolors",
         "LauncherPluginLib",
+        "ax_preferences",
+        "ax_utils",
         "launcher_log_protos_lite",
         "androidx-constraintlayout_constraintlayout",
         "androidx.recyclerview_recyclerview",
