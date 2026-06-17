@@ -118,6 +118,7 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener,
     private Predicate<ItemInfo> mItemFilter;
     private final boolean mSortSections;
     private final AxAllAppsListController mAxListController;
+    private final AxAllAppsDisplayPrefs mAllAppsDisplayPrefs;
 
     public AlphabeticalAppsList(ActivityContext activityContext, @Nullable AllAppsStore appsStore,
             WorkProfileManager workProfileManager, PrivateProfileManager privateProfileManager) {
@@ -128,8 +129,10 @@ public class AlphabeticalAppsList implements AllAppsStore.OnUpdateListener,
         mAppNameComparator = new AppInfoComparator(context);
         mWorkProviderManager = workProfileManager;
         mPrivateProviderManager = privateProfileManager;
-        mNumAppsPerRowAllApps =
-                mActivityContext.getDeviceProfile().getAllAppsProfile().getNumShownAllAppsColumns();
+        mAllAppsDisplayPrefs = AxAllAppsDisplayPrefs.INSTANCE.get(context);
+        mNumAppsPerRowAllApps = mAllAppsDisplayPrefs.getDrawerColumns(context,
+                mActivityContext.getDeviceProfile().getAllAppsProfile()
+                        .getNumShownAllAppsColumns());
         if (mAllAppsStore != null) {
             mAllAppsStore.addUpdateListener(this);
         }

@@ -23,6 +23,7 @@ import com.android.launcher3.DeviceProfile.Companion.DEFAULT_SCALE
 import com.android.launcher3.DeviceProfile.ViewScaleProvider
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.Utilities
+import com.android.launcher3.allapps.AxAllAppsDisplayPrefs
 import com.android.launcher3.deviceprofile.AllAppsProfile.Factory.createAllAppsWithResponsive
 import com.android.launcher3.deviceprofile.BottomSheetProfile.Factory.createBottomSheetProfile
 import com.android.launcher3.deviceprofile.DropTargetProfile.Factory.createDropTargetProfile
@@ -376,7 +377,7 @@ class DeviceProfileBuilder(
         val dropTargetProfile = createDropTargetProfile(res, shouldApplyWidePortraitDimens)
         val sysuiProfile = createSysuiProfile(res, deviceProperties)
 
-        return DeviceProfile(
+        val deviceProfile = DeviceProfile(
             inv = inv,
             displayInfo = displayInfo,
             deviceProperties = deviceProperties,
@@ -393,6 +394,8 @@ class DeviceProfileBuilder(
             dropTargetProfile = dropTargetProfile,
             taskbarProfile = taskbarProfile,
         )
+        return AxAllAppsDisplayPrefs.INSTANCE.get(context)
+            .applyToDeviceProfile(context, deviceProfile)
     }
 
     private data object DefaultScaleProvider : ViewScaleProvider {

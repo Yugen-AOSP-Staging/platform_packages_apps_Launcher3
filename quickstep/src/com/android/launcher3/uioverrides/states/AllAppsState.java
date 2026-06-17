@@ -18,10 +18,14 @@ package com.android.launcher3.uioverrides.states;
 import static com.android.launcher3.Utilities.shouldReduceWorkspaceBlurUsage;
 import static com.android.launcher3.logging.StatsLogManager.LAUNCHER_STATE_ALLAPPS;
 
+import androidx.core.graphics.ColorUtils;
+
 import com.android.internal.jank.Cuj;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Flags;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefs;
+import com.android.launcher3.LauncherPrefsExt;
 import com.android.launcher3.LauncherState;
 import com.android.launcher3.LauncherUiState;
 import com.android.launcher3.R;
@@ -167,6 +171,8 @@ public class AllAppsState extends LauncherState {
             // No scrim.
             return super.getWorkspaceScrimColor(launcher);
         }
-        return Themes.getAttrColor(launcher, R.attr.allAppsScrimColor);
+        int backgroundColor = Themes.getAttrColor(launcher, R.attr.allAppsScrimColor);
+        return ColorUtils.setAlphaComponent(backgroundColor,
+                LauncherPrefsExt.allAppsBackgroundAlpha(launcher));
     }
 }
