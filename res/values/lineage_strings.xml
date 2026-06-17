@@ -19,6 +19,24 @@
 
     <!-- Settings -->
 
+    <string name="home_settings_search_title">Search</string>
+    <string name="home_settings_privacy_title">Privacy</string>
+    <string name="home_settings_home_summary">Labels, gestures, and behavior</string>
+    <string name="home_settings_all_apps_summary">Labels, icons, and behavior</string>
+    <string name="home_settings_search_summary">App drawer behavior and suggestions</string>
+    <string name="home_settings_notifications_summary">Notification dots and badges</string>
+    <string name="home_settings_privacy_summary">Hidden and protected app access</string>
+    <string name="home_settings_labels_category">Labels</string>
+    <string name="home_settings_gestures_category">Gestures</string>
+    <string name="home_settings_behavior_category">Behavior</string>
+    <string name="all_apps_drawer_settings_title">All apps drawer</string>
+    <string name="all_apps_drawer_appearance_category">Appearance</string>
+    <string name="search_app_drawer_category">App drawer search</string>
+    <string name="home_settings_suggestions_category">Suggestions</string>
+    <string name="all_apps_drawer_labels_category">Labels</string>
+    <string name="drawer_two_line_labels_title">Two-line labels</string>
+    <string name="drawer_two_line_labels_summary">Allow app names to wrap onto a second line</string>
+
     <!-- All apps themed icons -->
     <string name="pref_themed_icons_title">Use themed icons in drawer</string>
     <string name="pref_themed_icons_summary">Follow themed icons used on home screen</string>

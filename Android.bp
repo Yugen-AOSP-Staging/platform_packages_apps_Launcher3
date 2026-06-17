@@ -54,6 +54,24 @@ filegroup {
     ],
 }
 
+// Main Launcher source for compose, excluding the build config
+filegroup {
+    name: "launcher-compose-enabled-src",
+    srcs: [
+        "compose/facade/enabled/**/*.kt",
+        "compose/facade/core/**/*.kt",
+        "compose/features/**/*.kt",
+    ],
+}
+
+filegroup {
+    name: "launcher-compose-disabled-src",
+    srcs: [
+        "compose/facade/core/**/*.kt",
+        "compose/facade/disabled/**/*.kt",
+    ],
+}
+
 java_defaults {
     name: "launcher-src-flag-deps",
     static_libs: [
@@ -118,6 +136,163 @@ filegroup {
 
 soong_config_bool_variable {
     name: "release_enable_compose_in_launcher",
+}
+
+// Opt-in configuration for Launcher3 code depending on Jetpack Compose.
+soong_config_module_type {
+    name: "launcher_compose_java_defaults",
+    module_type: "java_defaults",
+    config_namespace: "ANDROID",
+    bool_variables: ["release_enable_compose_in_launcher"],
+    properties: [
+        "srcs",
+        "static_libs",
+    ],
+}
+
+launcher_compose_java_defaults {
+    name: "launcher_compose_defaults",
+    soong_config_variables: {
+        release_enable_compose_in_launcher: {
+            srcs: [
+                ":launcher-compose-enabled-src",
+            ],
+
+            static_libs: [
+                "widget_picker_component",
+                "ax_compose",
+                // Compose dependencies
+                "androidx.activity_activity-compose",
+                "androidx.compose.animation_animation-core",
+                "androidx.compose.foundation_foundation",
+                "androidx.compose.foundation_foundation-layout",
+                "androidx.compose.runtime_runtime",
+                "androidx.compose.runtime_runtime-saveable",
+                "androidx.compose.material3_material3",
+                "androidx.compose.ui_ui",
+                "androidx.compose.ui_ui-tooling-preview",
+                "androidx.compose.ui_ui-tooling",
+            ],
+
+            // By default, Compose is disabled and we compile the ComposeFacade
+            // in compose/launcher3/facade/disabled/.
+            conditions_default: {
+                srcs: [
+                    ":launcher-compose-disabled-src",
+                ],
+                static_libs: [],
+            },
+        },
+    },
+}
+
+soong_config_module_type {
+    name: "launcher_compose_tests_java_defaults",
+    module_type: "java_defaults",
+    config_namespace: "ANDROID",
+    bool_variables: ["release_enable_compose_in_launcher"],
+    properties: [
+        "srcs",
+        "static_libs",
+    ],
+}
+
+launcher_compose_tests_java_defaults {
+    name: "launcher_compose_tests_defaults",
+    soong_config_variables: {
+        release_enable_compose_in_launcher: {
+            srcs: [
+                ":launcher-compose-test-helpers-src",
+                ":launcher-compose-unit-tests-src",
+            ],
+            // Compose dependencies
+            static_libs: [
+                "widget_picker_component",
+                "androidx.compose.runtime_runtime",
+                "androidx.compose.ui_ui-test-junit4",
+                "androidx.compose.ui_ui-test-manifest",
+            ],
+
+            conditions_default: {
+                srcs: [],
+                static_libs: [],
+            },
+        },
+    },
+}
+
+// Opt-in configuration for Launcher Quickstep code depending on Jetpack Compose.
+soong_config_module_type {
+    name: "quickstep_compose_java_defaults",
+    module_type: "java_defaults",
+    config_namespace: "ANDROID",
+    bool_variables: ["release_enable_compose_in_launcher"],
+    properties: [
+        "srcs",
+        "static_libs",
+    ],
+}
+
+quickstep_compose_java_defaults {
+    name: "quickstep_compose_defaults",
+    soong_config_variables: {
+        release_enable_compose_in_launcher: {
+            srcs: [
+                ":launcher-quickstep-compose-enabled-src",
+            ],
+
+            // Compose dependencies
+            static_libs: [
+                "androidx.compose.runtime_runtime",
+                "androidx.compose.material3_material3",
+                "androidx.compose.material_material-icons-extended",
+                "androidx.compose.ui_ui-tooling-preview",
+                "androidx.compose.ui_ui-tooling",
+                "PlatformComposeCore",
+                "androidx.compose.ui_ui",
+                "androidx.compose.foundation_foundation",
+                "androidx.compose.foundation_foundation-layout",
+                "androidx.compose.animation_animation",
+                "androidx.compose.material_material-icons-core",
+            ],
+
+            // By default, Compose is disabled and we compile the ComposeFacade
+            // in compose/quickstep/facade/disabled/.
+            conditions_default: {
+                srcs: [
+                    ":launcher-quickstep-compose-disabled-src",
+                ],
+                static_libs: [],
+            },
+        },
+    },
+}
+
+android_library {
+    name: "launcher-aosp-tapl",
+    libs: [
+        "framework-statsd.stubs.module_lib",
+    ],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.test.runner",
+        "androidx.test.rules",
+        "androidx.test.uiautomator_uiautomator",
+        "androidx.preference_preference",
+        "SystemUISharedLib",
+        "//frameworks/libs/systemui:animationlib",
+        "//frameworks/libs/systemui:contextualeducationlib",
+        "launcher-testing-shared",
+    ],
+    srcs: [
+        "tests/tapl/**/*.java",
+        "tests/tapl/**/*.kt",
+        "tests/src_tapl_build_config/**/*.java",
+        "tests/src_tapl_build_config/**/*.kt",
+    ],
+    resource_dirs: [],
+    manifest: "tests/tapl/AndroidManifest.xml",
+    platform_apis: true,
 }
 
 java_library_static {
@@ -275,6 +450,7 @@ android_library {
     name: "Launcher3GoLib",
     defaults: [
         "launcher-lint-defaults",
+        "launcher_compose_defaults",
     ],
     srcs: [
         ":launcher-src",
@@ -317,6 +493,7 @@ android_library {
     name: "Launcher3QuickStepLib",
     defaults: [
         "launcher-lint-defaults",
+        "launcher_compose_defaults",
     ],
     srcs: [
         ":launcher-src",

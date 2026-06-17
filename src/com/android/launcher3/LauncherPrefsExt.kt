@@ -26,6 +26,14 @@ object LauncherPrefsExt {
             Boolean::class.java,
             EncryptionType.SECURE_SETTINGS,
         ) { context -> DefaultsValueProvider.get(context).enableTwoLineToggle }
+    @JvmField val ENABLE_MINUS_ONE =
+        backedUpItem("pref_enable_minus_one", true, EncryptionType.SECURE_SETTINGS)
+    @JvmField val ADD_ICON_TO_HOME =
+        backedUpItem(
+            SessionCommitReceiver.ADD_ICON_PREFERENCE_KEY,
+            true,
+            EncryptionType.SECURE_SETTINGS,
+        )
     @JvmField val WORKSPACE_LOCK =
         backedUpItem("pref_workspace_lock", false, EncryptionType.SECURE_SETTINGS)
     @JvmField val ALLAPPS_THEMED_ICONS =
