@@ -46,11 +46,10 @@ import android.view.ViewConfiguration;
 
 import com.android.internal.R;
 import com.android.launcher3.AbstractFloatingView;
+import com.android.launcher3.AxWorkspaceGesturePrefs;
 import com.android.launcher3.CellLayout;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Launcher;
-import com.android.launcher3.LauncherPrefs;
-import com.android.launcher3.LauncherPrefsExt;
 import com.android.launcher3.Workspace;
 import com.android.launcher3.dragndrop.DragLayer;
 import com.android.launcher3.logger.LauncherAtom;
@@ -80,6 +79,7 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
     private final Rect mTempRect = new Rect();
     private final Launcher mLauncher;
     private final Workspace<?> mWorkspace;
+    private final AxWorkspaceGesturePrefs mWorkspaceGesturePrefs;
     private final PointF mTouchDownPoint = new PointF();
     private final float mTouchSlop;
 
@@ -97,6 +97,7 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
     public WorkspaceTouchListener(Launcher launcher, Workspace<?> workspace) {
         mLauncher = launcher;
         mWorkspace = workspace;
+        mWorkspaceGesturePrefs = AxWorkspaceGesturePrefs.INSTANCE.get(launcher);
         // Use twice the touch slop as we are looking for long press which is more
         // likely to cause movement.
         mTouchSlop = 2 * ViewConfiguration.get(launcher).getScaledTouchSlop();
@@ -261,10 +262,7 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
                 && mLongPressState != STATE_PENDING_PARENT_INFORM
                 && mLongPressState != STATE_COMPLETED
                 && mPowerManager != null) {
-            if (LauncherPrefsExt.SLEEP_GESTURE.get(mWorkspace.getContext())) {
-                mLauncher.onDoubleTapToSleep((int) event.getRawX(), (int) event.getRawY());
-                mPowerManager.goToSleep(SystemClock.uptimeMillis(),
-                        PowerManager.GO_TO_SLEEP_REASON_DOUBLE_TAP, 0);
+            if (mWorkspaceGesturePrefs.handleDoubleTap(mLauncher, event)) {
                 cancelLongPress();
                 return true;
             }
