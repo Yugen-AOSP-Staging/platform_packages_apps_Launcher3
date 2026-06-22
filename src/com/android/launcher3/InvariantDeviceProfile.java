@@ -390,14 +390,6 @@ public class InvariantDeviceProfile {
         inlineNavButtonsEndSpacing = closestProfile.inlineNavButtonsEndSpacing;
 
         iconSize = displayOption.iconSizes;
-        float maxIconSize = iconSize[0];
-        for (int i = 1; i < iconSize.length; i++) {
-            maxIconSize = Math.max(maxIconSize, iconSize[i]);
-        }
-        iconBitmapSize = ResourceUtils.pxFromDp(maxIconSize, metrics);
-
-        fillResIconDpi = getLauncherIconDensity(iconBitmapSize);
-
         numShownHotseatIcons = displayOptionSpec.numShownHotseatIcons;
         numDatabaseHotseatIcons = deviceType == TYPE_MULTI_DISPLAY || deviceType == TYPE_DESKTOP
                 ? twoPanelDisplayOptionSpec.numShownHotseatIcons : numShownHotseatIcons;
@@ -417,6 +409,7 @@ public class InvariantDeviceProfile {
         // Supported overrides: numRows, numColumns, iconSize
         applyPartnerDeviceProfileOverrides(context, metrics);
         mWorkspaceDisplayPrefs.applyToInvariantProfile(context, this);
+        updateIconBitmapSize(metrics);
 
         final List<DeviceProfile> localSupportedProfiles = new ArrayList<>();
         defaultWallpaperSize = new Point(displayInfo.currentSize);
@@ -453,6 +446,15 @@ public class InvariantDeviceProfile {
 
     DeviceProfileBuilder newDPBuilder(LauncherDisplayInfo info) {
         return new DeviceProfileBuilder(this, info, mWMProxy);
+    }
+
+    private void updateIconBitmapSize(DisplayMetrics metrics) {
+        float maxIconSize = iconSize[0];
+        for (int i = 1; i < iconSize.length; i++) {
+            maxIconSize = Math.max(maxIconSize, iconSize[i]);
+        }
+        iconBitmapSize = ResourceUtils.pxFromDp(maxIconSize, metrics);
+        fillResIconDpi = getLauncherIconDensity(iconBitmapSize);
     }
 
     public void addOnChangeListener(OnIDPChangeListener listener) {
