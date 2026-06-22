@@ -222,4 +222,14 @@
     <string name="home_double_tap_action_title">Double tap action</string>
     <string name="home_double_tap_action_none">Do nothing</string>
     <string name="home_double_tap_action_sleep">Sleep</string>
+    <string name="home_settings_backup_title">Backup and restore</string>
+    <string name="home_settings_backup_summary">Export or import the home screen layout</string>
+    <string name="home_settings_backup_export_title">Export layout</string>
+    <string name="home_settings_backup_export_summary">Save the current home screen layout as XML</string>
+    <string name="home_settings_backup_import_title">Import layout</string>
+    <string name="home_settings_backup_import_summary">Restore a home screen layout from XML</string>
+    <string name="home_settings_backup_export_success">Layout exported</string>
+    <string name="home_settings_backup_export_failure">Couldn\'t export layout</string>
+    <string name="home_settings_backup_import_success">Layout imported</string>
+    <string name="home_settings_backup_import_failure">Couldn\'t import layout</string>
 </resources>

@@ -64,6 +64,7 @@ import com.android.launcher3.qsb.OseWidgetManager;
 import com.android.launcher3.qsb.OseWidgetOptionsProvider;
 import com.android.launcher3.qsb.QsbWidgetFactory;
 import com.android.launcher3.qsb.SearchRoleApi;
+import com.android.launcher3.settings.AxLauncherBackupController;
 import com.android.launcher3.testing.TestInformationHandler;
 import com.android.launcher3.util.ApiWrapper;
 import com.android.launcher3.util.DaggerSingletonTracker;
@@ -161,6 +162,7 @@ public interface LauncherBaseAppComponent {
     TestInformationHandler getTestInformationHandler();
     TaskbarModeUtil getTaskbarModeUtil();
     ProductionDispatchers getProductionDispatchers();
+    AxLauncherBackupController getLauncherBackupController();
 
     /** Utility class for importing/exporting launcher layout */
     LayoutImportExportHelper getLayoutImportExportHelper();
