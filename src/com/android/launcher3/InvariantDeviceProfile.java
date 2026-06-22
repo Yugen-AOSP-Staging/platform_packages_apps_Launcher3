@@ -16,11 +16,7 @@
 
 package com.android.launcher3;
 
-import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_DRAWER_COLUMNS;
-import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_DRAWER_ICON_SCALE;
-import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_DRAWER_LABEL_SCALE;
-import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_DRAWER_ROW_SCALE;
-import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_DRAWER_SIDE_PADDING_SCALE;
+import static com.android.launcher3.display.LauncherDisplayInfo.CHANGE_ROTATION;
 import static com.android.launcher3.LauncherPrefs.DB_FILE;
 import static com.android.launcher3.LauncherPrefs.FIXED_LANDSCAPE_MODE;
 import static com.android.launcher3.LauncherPrefs.GRID_NAME;
@@ -59,6 +55,7 @@ import androidx.annotation.IntDef;
 import androidx.annotation.StyleRes;
 import androidx.annotation.XmlRes;
 
+import com.android.launcher3.allapps.AxAllAppsDisplayPrefs;
 import com.android.launcher3.concurrent.annotations.Ui;
 import com.android.launcher3.dagger.ApplicationContext;
 import com.android.launcher3.dagger.LauncherAppComponent;
@@ -126,6 +123,8 @@ public class InvariantDeviceProfile {
     private final WindowManagerProxy mWMProxy;
     private final LauncherPrefs mPrefs;
     private final ThemeManager mThemeManager;
+    private final AxWorkspaceDisplayPrefs mWorkspaceDisplayPrefs;
+    private final AxAllAppsDisplayPrefs mAllAppsDisplayPrefs;
 
     /**
      * Number of icons per row and column in the workspace.
@@ -214,6 +213,8 @@ public class InvariantDeviceProfile {
             DisplayController dc,
             WindowManagerProxy wmProxy,
             ThemeManager themeManager,
+            AxWorkspaceDisplayPrefs workspaceDisplayPrefs,
+            AxAllAppsDisplayPrefs allAppsDisplayPrefs,
             DaggerSingletonTracker lifeCycle,
             TaskbarModeUtil taskbarModeUtil,
             @Ui final LooperExecutor mainExecutor) {
@@ -222,6 +223,8 @@ public class InvariantDeviceProfile {
         this.taskbarModeUtil = taskbarModeUtil;
         mPrefs = prefs;
         mThemeManager = themeManager;
+        mWorkspaceDisplayPrefs = workspaceDisplayPrefs;
+        mAllAppsDisplayPrefs = allAppsDisplayPrefs;
         mMainExecutor = mainExecutor;
 
         String gridName = prefs.get(GRID_NAME);
@@ -233,7 +236,9 @@ public class InvariantDeviceProfile {
         if (listenable != null) {
             lifeCycle.addCloseable(listenable.getChanges().forEach(MAIN_EXECUTOR, (flags) -> {
                 if ((flags & (CHANGE_DENSITY | CHANGE_SUPPORTED_BOUNDS
-                        | CHANGE_NAVIGATION_MODE)) != 0) {
+                        | CHANGE_NAVIGATION_MODE)) != 0
+                        || ((flags & CHANGE_ROTATION) != 0
+                                && mWorkspaceDisplayPrefs.usesOrientationSpecificGrid(this))) {
                     onConfigChanged();
                 }
                 return null;
@@ -265,11 +270,8 @@ public class InvariantDeviceProfile {
                     || SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key)
                     || SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key)
                     || SHOW_HOTSEAT_QSB.getSharedPrefKey().equals(key)
-                    || ALL_APPS_DRAWER_COLUMNS.getSharedPrefKey().equals(key)
-                    || ALL_APPS_DRAWER_ICON_SCALE.getSharedPrefKey().equals(key)
-                    || ALL_APPS_DRAWER_LABEL_SCALE.getSharedPrefKey().equals(key)
-                    || ALL_APPS_DRAWER_ROW_SCALE.getSharedPrefKey().equals(key)
-                    || ALL_APPS_DRAWER_SIDE_PADDING_SCALE.getSharedPrefKey().equals(key)) {
+                    || mWorkspaceDisplayPrefs.hasPreferenceKey(key)
+                    || mAllAppsDisplayPrefs.hasPreferenceKey(key)) {
                 onConfigChanged();
             }
         };
@@ -282,27 +284,23 @@ public class InvariantDeviceProfile {
                 ALLAPPS_THEMED_ICONS,
                 DRAWER_OPEN_KEYBOARD,
                 SHOW_DESKTOP_LABELS,
-                SHOW_DRAWER_LABELS,
-                ALL_APPS_DRAWER_COLUMNS,
-                ALL_APPS_DRAWER_ICON_SCALE,
-                ALL_APPS_DRAWER_LABEL_SCALE,
-                ALL_APPS_DRAWER_ROW_SCALE,
-                ALL_APPS_DRAWER_SIDE_PADDING_SCALE);
-        lifeCycle.addCloseable(() -> prefs.removeListener(prefListener,
-                FIXED_LANDSCAPE_MODE,
-                ENABLE_TWOLINE_ALLAPPS_TOGGLE,
-                WORKSPACE_ITEMS_LABEL_HIDDEN,
-                SHOW_QSB_ON_HOMESCREEN,
-                SHOW_HOTSEAT_QSB,
-                ALLAPPS_THEMED_ICONS,
-                DRAWER_OPEN_KEYBOARD,
-                SHOW_DESKTOP_LABELS,
-                SHOW_DRAWER_LABELS,
-                ALL_APPS_DRAWER_COLUMNS,
-                ALL_APPS_DRAWER_ICON_SCALE,
-                ALL_APPS_DRAWER_LABEL_SCALE,
-                ALL_APPS_DRAWER_ROW_SCALE,
-                ALL_APPS_DRAWER_SIDE_PADDING_SCALE));
+                SHOW_DRAWER_LABELS);
+        mWorkspaceDisplayPrefs.addChangeListener(prefs, prefListener);
+        mAllAppsDisplayPrefs.addChangeListener(prefs, prefListener);
+        lifeCycle.addCloseable(() -> {
+            prefs.removeListener(prefListener,
+                    FIXED_LANDSCAPE_MODE,
+                    ENABLE_TWOLINE_ALLAPPS_TOGGLE,
+                    WORKSPACE_ITEMS_LABEL_HIDDEN,
+                    SHOW_QSB_ON_HOMESCREEN,
+                    SHOW_HOTSEAT_QSB,
+                    ALLAPPS_THEMED_ICONS,
+                    DRAWER_OPEN_KEYBOARD,
+                    SHOW_DESKTOP_LABELS,
+                    SHOW_DRAWER_LABELS);
+            mWorkspaceDisplayPrefs.removeChangeListener(prefs, prefListener);
+            mAllAppsDisplayPrefs.removeChangeListener(prefs, prefListener);
+        });
 
         SimpleBroadcastReceiver localeReceiver = new SimpleBroadcastReceiver(context,
                 mMainExecutor, i -> onConfigChanged());
@@ -418,6 +416,7 @@ public class InvariantDeviceProfile {
         // If the partner customization apk contains any grid overrides, apply them
         // Supported overrides: numRows, numColumns, iconSize
         applyPartnerDeviceProfileOverrides(context, metrics);
+        mWorkspaceDisplayPrefs.applyToInvariantProfile(context, this);
 
         final List<DeviceProfile> localSupportedProfiles = new ArrayList<>();
         defaultWallpaperSize = new Point(displayInfo.currentSize);

@@ -123,7 +123,7 @@ constructor(
     @VisibleForTesting
     fun removeOldDBs(oldPhoneDbFileName: String) {
         // At this point idp.dbFile contains the name of the dbFile from the previous phone
-        LauncherFiles.GRID_DB_FILES.stream()
+        LauncherFiles.getGridDbFiles(context).stream()
             .filter { dbName: String -> dbName != oldPhoneDbFileName }
             .forEach { dbName: String ->
                 if (context.deleteDatabase(dbName)) {
