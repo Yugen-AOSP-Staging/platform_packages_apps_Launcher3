@@ -216,4 +216,7 @@
     <string name="home_grid_hotseat_icons_title">Dock icons</string>
     <string name="home_icon_size_title">Icon size</string>
     <string name="home_label_size_title">Label size</string>
+    <string name="home_settings_style_category">Style</string>
+    <string name="home_wallpaper_scrolling_title">Wallpaper scrolling</string>
+    <string name="home_top_bar_shadow_title">Top bar shadow</string>
 </resources>
