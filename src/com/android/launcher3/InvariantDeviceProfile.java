@@ -27,6 +27,8 @@ import static com.android.launcher3.LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN;
 import static com.android.launcher3.LauncherPrefsExt.ALLAPPS_THEMED_ICONS;
 import static com.android.launcher3.LauncherPrefsExt.DRAWER_OPEN_KEYBOARD;
 import static com.android.launcher3.LauncherPrefsExt.ENABLE_TWOLINE_ALLAPPS_TOGGLE;
+import static com.android.launcher3.LauncherPrefsExt.HOTSEAT_SEARCH_BAR;
+import static com.android.launcher3.LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER;
 import static com.android.launcher3.LauncherPrefsExt.SHOW_DESKTOP_LABELS;
 import static com.android.launcher3.LauncherPrefsExt.SHOW_DRAWER_LABELS;
 import static com.android.launcher3.Utilities.dpiFromPx;
@@ -69,6 +71,7 @@ import com.android.launcher3.display.LauncherDisplayInfo;
 import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.logging.FileLog;
 import com.android.launcher3.model.DeviceGridState;
+import com.android.launcher3.qsb.OseWidgetManager;
 import com.android.launcher3.testing.shared.ResourceUtils;
 import com.android.launcher3.util.DaggerSingletonObject;
 import com.android.launcher3.util.DaggerSingletonTracker;
@@ -270,6 +273,8 @@ public class InvariantDeviceProfile {
                     || SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key)
                     || SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key)
                     || SHOW_HOTSEAT_QSB.getSharedPrefKey().equals(key)
+                    || HOTSEAT_SEARCH_BAR.getSharedPrefKey().equals(key)
+                    || HOTSEAT_SEARCH_PROVIDER.getSharedPrefKey().equals(key)
                     || mWorkspaceDisplayPrefs.hasPreferenceKey(key)
                     || mAllAppsDisplayPrefs.hasPreferenceKey(key)) {
                 onConfigChanged();
@@ -281,6 +286,8 @@ public class InvariantDeviceProfile {
                 WORKSPACE_ITEMS_LABEL_HIDDEN,
                 SHOW_QSB_ON_HOMESCREEN,
                 SHOW_HOTSEAT_QSB,
+                HOTSEAT_SEARCH_BAR,
+                HOTSEAT_SEARCH_PROVIDER,
                 ALLAPPS_THEMED_ICONS,
                 DRAWER_OPEN_KEYBOARD,
                 SHOW_DESKTOP_LABELS,
@@ -294,6 +301,8 @@ public class InvariantDeviceProfile {
                     WORKSPACE_ITEMS_LABEL_HIDDEN,
                     SHOW_QSB_ON_HOMESCREEN,
                     SHOW_HOTSEAT_QSB,
+                    HOTSEAT_SEARCH_BAR,
+                    HOTSEAT_SEARCH_PROVIDER,
                     ALLAPPS_THEMED_ICONS,
                     DRAWER_OPEN_KEYBOARD,
                     SHOW_DESKTOP_LABELS,
@@ -421,7 +430,7 @@ public class InvariantDeviceProfile {
                 builder.setIsWorkspaceItemsLabelHidden(mPrefs.get(WORKSPACE_ITEMS_LABEL_HIDDEN));
             }
             builder.setShowQsbInHotseat(
-                    LauncherPrefs.isHotseatQsbEnabled(context)
+                    OseWidgetManager.isSearchBarEnabled(context)
                             && (!Flags.enableFixedQsbAtBottom()
                                     || mPrefs.get(SHOW_QSB_ON_HOMESCREEN)));
             localSupportedProfiles.add(builder.build());

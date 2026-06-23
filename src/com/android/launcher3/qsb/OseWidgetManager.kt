@@ -18,6 +18,7 @@ package com.android.launcher3.qsb
 
 import android.app.Activity
 import android.app.ActivityOptions
+import android.app.SearchManager
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
 import android.appwidget.AppWidgetProviderInfo
@@ -25,8 +26,10 @@ import android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX
 import android.appwidget.AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL
 import android.appwidget.AppWidgetProviderInfo.WIDGET_FEATURE_HIDE_FROM_PICKER
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.os.Process.myUserHandle
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.annotation.VisibleForTesting
@@ -39,6 +42,7 @@ import com.android.launcher3.LauncherPrefChangeListener
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.LauncherPrefs.Companion.KEY_SHOW_QSB_ON_HOMESCREEN
 import com.android.launcher3.LauncherPrefs.Companion.SHOW_QSB_ON_HOMESCREEN
+import com.android.launcher3.LauncherPrefsExt
 import com.android.launcher3.R
 import com.android.launcher3.Utilities.allowBGLaunch
 import com.android.launcher3.dagger.ApplicationContext
@@ -74,7 +78,7 @@ constructor(
     private val displayController: DisplayController,
     tracker: DaggerSingletonTracker,
     themePreference: ThemePreference,
-    prefs: LauncherPrefs,
+    private val prefs: LauncherPrefs,
     dumpManager: DumpManager,
 ) : LauncherDumpable {
 
@@ -150,13 +154,25 @@ constructor(
         tracker.addCloseable { idp.removeOnChangeListener(idpListener) }
         tracker.addCloseable(dumpManager.register(this))
         val hotseatQsbPrefListener = LauncherPrefChangeListener { key ->
-            if (key == LauncherPrefs.SHOW_HOTSEAT_QSB.sharedPrefKey) {
+            if (key == LauncherPrefs.SHOW_HOTSEAT_QSB.sharedPrefKey ||
+                key == LauncherPrefsExt.HOTSEAT_SEARCH_BAR.sharedPrefKey ||
+                key == LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER.sharedPrefKey) {
                 executor.execute { handleQsbPreferenceChange() }
             }
         }
-        prefs.addListener(hotseatQsbPrefListener, LauncherPrefs.SHOW_HOTSEAT_QSB)
+        prefs.addListener(
+            hotseatQsbPrefListener,
+            LauncherPrefs.SHOW_HOTSEAT_QSB,
+            LauncherPrefsExt.HOTSEAT_SEARCH_BAR,
+            LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER,
+        )
         tracker.addCloseable {
-            prefs.removeListener(hotseatQsbPrefListener, LauncherPrefs.SHOW_HOTSEAT_QSB)
+            prefs.removeListener(
+                hotseatQsbPrefListener,
+                LauncherPrefs.SHOW_HOTSEAT_QSB,
+                LauncherPrefsExt.HOTSEAT_SEARCH_BAR,
+                LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER,
+            )
         }
     }
 
@@ -181,30 +197,15 @@ constructor(
         lastOseInfo = info
 
         // If the home screen widget is hidden, delete any bound widget
-        if (oseWidgetHidden) {
-            widgetHost.setActiveWidget(INVALID_APPWIDGET_ID, null)
-            dispatchNullValues()
-            return
-        }
-
-        if (!LauncherPrefs.isHotseatQsbEnabled(context)) {
+        if (oseWidgetHidden || !isSearchBarEnabled(prefs)) {
             releaseActiveWidget()
             return
         }
+        updateSearchWidget(info)
+    }
 
-        // If the package is null, leave it to the current value as the OSEManager
-        // may not have initialized yet
-        val providerPkg =
-            if (info.pkg != null) {
-                info.pkg
-            } else {
-                // When defaultSearchPackage is disabled oseInfo pkg is null.
-                widgetHost.setActiveWidget(INVALID_APPWIDGET_ID, null)
-                dispatchNullValues()
-                return
-            }
-        val searchWidget = findSearchWidgetForPackage(context, providerPkg)
-
+    private fun updateSearchWidget(info: OSEInfo) {
+        val searchWidget = resolveSearchWidget(context, prefs, info.pkg)
         val currentWidgetId = widgetHost.getBoundWidgetId()
         val currentInfo =
             if (currentWidgetId != INVALID_APPWIDGET_ID)
@@ -242,7 +243,7 @@ constructor(
     }
 
     private fun handleQsbPreferenceChange() {
-        if (LauncherPrefs.isHotseatQsbEnabled(context)) {
+        if (isSearchBarEnabled(prefs)) {
             lastOseInfo?.let { handleOseInfoUpdate(it) }
         } else {
             releaseActiveWidget()
@@ -272,6 +273,12 @@ constructor(
         writer.println("$prefix   views: ${views.value}")
         writer.println("$prefix   oseWidgetHiddenFlags: $oseWidgetHiddenFlags")
     }
+
+    fun getActiveWidgetId() = widgetHost.getActiveWidgetId()
+
+    fun canConfigure(): Boolean =
+        widgetHost.getActiveWidgetId() != INVALID_APPWIDGET_ID &&
+            providerInfo.value?.configure != null
 
     fun startConfigActivity(activity: Activity): Boolean {
         val widgetId = widgetHost.getActiveWidgetId()
@@ -306,6 +313,78 @@ constructor(
 
     companion object {
         private const val TAG = "OseWidgetManager"
+        const val SEARCH_PROVIDER_NONE = "none"
+
+        @JvmStatic
+        fun isSearchBarEnabled(context: Context): Boolean =
+            isSearchBarEnabled(LauncherPrefs.get(context))
+
+        @JvmStatic
+        fun isSearchBarEnabled(launcherPrefs: LauncherPrefs): Boolean {
+            val provider = launcherPrefs.get(LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER)
+            return launcherPrefs.get(LauncherPrefsExt.HOTSEAT_SEARCH_BAR) &&
+                provider.isNotBlank() &&
+                provider != SEARCH_PROVIDER_NONE
+        }
+
+        @JvmStatic
+        fun getAvailableSearchWidgets(context: Context): List<AppWidgetProviderInfo> =
+            getSearchWidgets(context, null)
+                .distinctBy { it.provider.packageName }
+
+        @JvmStatic
+        fun getSearchWidgetPackageName(context: Context): String? {
+            if (!isSearchBarEnabled(context)) return null
+            return getSearchWidgetProviderInfo(context)?.provider?.packageName
+                ?: getSelectedSearchPackageName(context)
+        }
+
+        @JvmStatic
+        fun getSearchWidgetProviderInfo(context: Context): AppWidgetProviderInfo? =
+            resolveSearchWidget(
+                context,
+                LauncherPrefs.get(context),
+                getSelectedSearchPackageName(context),
+            )
+
+        private fun resolveSearchWidget(
+            context: Context,
+            launcherPrefs: LauncherPrefs,
+            fallbackPackage: String?,
+        ): AppWidgetProviderInfo? {
+            if (!isSearchBarEnabled(launcherPrefs)) return null
+            val selectedProvider = launcherPrefs.get(LauncherPrefsExt.HOTSEAT_SEARCH_PROVIDER)
+            ComponentName.unflattenFromString(selectedProvider)?.let {
+                findSearchWidgetForPackage(context, it.packageName)?.let { widget -> return widget }
+            }
+            return fallbackPackage?.let { findSearchWidgetForPackage(context, it) }
+                ?: getAvailableSearchWidgets(context).firstOrNull()
+        }
+
+        private fun getSelectedSearchPackageName(context: Context): String? {
+            Settings.Secure.getString(
+                context.contentResolver,
+                OSEManager.SEARCH_ENGINE_SETTINGS_KEY,
+            )?.let { return it }
+            return context.getSystemService(SearchManager::class.java)
+                ?.globalSearchActivity
+                ?.packageName
+        }
+
+        private fun isEligibleSearchWidget(info: AppWidgetProviderInfo): Boolean =
+            isEligibleWidget(info) && (info.widgetCategory and WIDGET_CATEGORY_SEARCHBOX) != 0
+
+        private fun getSearchWidgets(
+            context: Context,
+            packageUserKey: PackageUserKey?,
+        ): List<AppWidgetProviderInfo> =
+            WidgetManagerHelper(context)
+                .getAllProviders(packageUserKey)
+                .filter { isEligibleSearchWidget(it) }
+
+        private fun isEligibleWidget(info: AppWidgetProviderInfo): Boolean =
+            info.configure == null ||
+                ((info.widgetFeatures and WIDGET_FEATURE_CONFIGURATION_OPTIONAL) != 0)
 
         private const val REASON_TO_HIDE_PREF = 1
         private const val REASON_TO_HIDE_DESKTOP_FIRST_TASKBAR = 1 shl 1

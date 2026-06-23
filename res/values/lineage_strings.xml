@@ -23,7 +23,7 @@
     <string name="home_settings_privacy_title">Privacy</string>
     <string name="home_settings_home_summary">Grid, labels, gestures, and behavior</string>
     <string name="home_settings_all_apps_summary">Layout, folders, behavior, and appearance</string>
-    <string name="home_settings_search_summary">App drawer results and suggestions</string>
+    <string name="home_settings_search_summary">App drawer search, dock provider, and suggestions</string>
     <string name="home_settings_notifications_summary">Notification dots and badges</string>
     <string name="home_settings_privacy_summary">Hidden and protected app access</string>
     <string name="home_settings_labels_category">Labels</string>
@@ -265,4 +265,10 @@
     <string name="smart_drawer_category_productivity">Productivity</string>
     <string name="smart_drawer_category_other">Other apps</string>
     <string name="smart_drawer_back_to_categories">Back to smart drawer</string>
+    <string name="home_settings_search_bar_category">Dock search</string>
+    <string name="dock_search_bar_title">Dock Search Provider</string>
+    <string name="dock_search_bar_summary">Choose a search widget for the dock</string>
+    <string name="dock_search_bar_disabled">None</string>
+    <string name="dock_search_provider_settings_title">Provider settings</string>
+    <string name="dock_search_provider_settings_summary">Configure the selected dock search widget</string>
 </resources>
