@@ -38,8 +38,16 @@ public final class AllAppsFolderInfo {
         mApps = List.copyOf(apps);
     }
 
+    public int getId() {
+        return mId;
+    }
+
     public CharSequence getTitle() {
         return mTitle;
+    }
+
+    public List<AppInfo> getApps() {
+        return mApps;
     }
 
     public FolderInfo toFolderInfo(Context context) {

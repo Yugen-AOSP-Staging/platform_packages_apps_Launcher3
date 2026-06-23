@@ -22,7 +22,7 @@
     <string name="home_settings_search_title">Search</string>
     <string name="home_settings_privacy_title">Privacy</string>
     <string name="home_settings_home_summary">Grid, labels, gestures, and behavior</string>
-    <string name="home_settings_all_apps_summary">Grid, folders, behavior, and appearance</string>
+    <string name="home_settings_all_apps_summary">Layout, folders, behavior, and appearance</string>
     <string name="home_settings_search_summary">App drawer results and suggestions</string>
     <string name="home_settings_notifications_summary">Notification dots and badges</string>
     <string name="home_settings_privacy_summary">Hidden and protected app access</string>
@@ -251,4 +251,18 @@
     <string name="home_settings_about_credit_rmp22_summary">Axion Launcher developer</string>
     <string name="home_settings_about_credit_axion_title" translatable="false">AxionOS</string>
     <string name="home_settings_about_credit_axion_summary">Launcher features and design from AxionOS</string>
+    <string name="drawer_layout_default_title">Default drawer</string>
+    <string name="drawer_layout_default_summary">Show apps in the standard A-Z grid</string>
+    <string name="drawer_layout_smart_title">Smart drawer</string>
+    <string name="drawer_layout_smart_summary">Group apps into large suggested and category cards</string>
+    <string name="smart_drawer_folders_title">Smart drawer folders</string>
+    <string name="smart_drawer_folders_summary">Create custom smart drawer cards and choose apps</string>
+    <string name="smart_drawer_category_games">Games</string>
+    <string name="smart_drawer_category_social">Social</string>
+    <string name="smart_drawer_category_media">Media</string>
+    <string name="smart_drawer_category_news">News</string>
+    <string name="smart_drawer_category_travel">Maps and travel</string>
+    <string name="smart_drawer_category_productivity">Productivity</string>
+    <string name="smart_drawer_category_other">Other apps</string>
+    <string name="smart_drawer_back_to_categories">Back to smart drawer</string>
 </resources>
