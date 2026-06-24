@@ -40,6 +40,7 @@ import android.widget.RemoteViews
 import androidx.annotation.UiThread
 import androidx.core.view.descendants
 import com.android.internal.widget.remotecompose.player.RemoteComposePlayer
+import com.android.launcher3.AxWorkspaceWidgetPrefs
 import com.android.launcher3.CheckLongPressHelper
 import com.android.launcher3.Flags
 import com.android.launcher3.R.attr
@@ -134,6 +135,7 @@ open class LauncherAppWidgetHostView(context: Context) :
 
     private var childrenFocused = false
     private var disableSetPadding = false
+    private val workspaceWidgetPrefs = AxWorkspaceWidgetPrefs.INSTANCE.get(context)
 
     init {
         val droppableExecutor = WeakDroppableExecutor(Executors.THREAD_POOL_EXECUTOR)
@@ -146,7 +148,7 @@ open class LauncherAppWidgetHostView(context: Context) :
         setAccessibilityDelegate(activityContext.getAccessibilityDelegate())
         setBackgroundResource(drawable.widget_internal_focus_bg)
         setDefaultFocusHighlightEnabled(false)
-        setClipToOutline(true)
+        setClipToOutline(!workspaceWidgetPrefs.shouldAllowWidgetOverlap(context))
 
         if (Themes.getAttrBoolean(context, attr.isWorkspaceDarkText)) {
             setOnLightBackground(true)
@@ -463,12 +465,13 @@ open class LauncherAppWidgetHostView(context: Context) :
     @UiThread
     private fun resetRoundedCorners() {
         setOutlineProvider(VIEW_OUTLINE_PROVIDER)
+        setClipToOutline(!workspaceWidgetPrefs.shouldAllowWidgetOverlap(context))
         isCornerRadiusEnforced = false
     }
 
     @UiThread
     private fun enforceRoundedCorners() {
-        if (enforcedCornerRadius <= 0) {
+        if (!workspaceWidgetPrefs.shouldRoundWidgets(context) || enforcedCornerRadius <= 0) {
             resetRoundedCorners()
             return
         }
@@ -479,8 +482,13 @@ open class LauncherAppWidgetHostView(context: Context) :
         }
         RoundedCornerEnforcement.computeRoundedRectangle(this, background, enforcedRectangle)
         setOutlineProvider(cornerRadiusEnforcementOutline)
+        setClipToOutline(!workspaceWidgetPrefs.shouldAllowWidgetOverlap(context))
         isCornerRadiusEnforced = true
         invalidateOutline()
+    }
+
+    fun updateWidgetClipping() {
+        enforceRoundedCorners()
     }
 
     override fun getDescendantFocusability(): Int =
