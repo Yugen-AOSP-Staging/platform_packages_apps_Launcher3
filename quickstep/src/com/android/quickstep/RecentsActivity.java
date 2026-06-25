@@ -81,6 +81,7 @@ import com.android.launcher3.statemanager.StatefulActivity;
 import com.android.launcher3.states.StateAnimationConfig;
 import com.android.launcher3.taskbar.TaskbarInteractor;
 import com.android.launcher3.util.ActivityOptionsWrapper;
+import com.android.launcher3.util.AxPcModeUtils;
 import com.android.launcher3.util.ContextTracker;
 import com.android.launcher3.util.ListenableRef;
 import com.android.launcher3.util.RunnableList;
@@ -136,6 +137,7 @@ public final class RecentsActivity extends StatefulActivity<RecentsState> implem
     private @Nullable volatile TaskbarInteractor mTaskbarInteractor;
 
     private StateManager<RecentsState, RecentsActivity> mStateManager;
+    private boolean mLaunchedPcModeOverview;
     private DepthController<RecentsState, RecentsActivity> mDepthController;
 
     // Strong refs to runners which are cleared when the activity is destroyed
@@ -449,6 +451,9 @@ public final class RecentsActivity extends StatefulActivity<RecentsState> implem
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (launchPcModeOverviewIfNeeded()) {
+            return;
+        }
         setWallpaperDependentTheme(this);
         mStateManager = new StateManager<>(this, RecentsState.BG_LAUNCHER);
 
@@ -465,6 +470,15 @@ public final class RecentsActivity extends StatefulActivity<RecentsState> implem
 
         restoreState(savedInstanceState);
         new TraceStateLoggerHelper(this).startTraceStateLogger();
+    }
+
+    private boolean launchPcModeOverviewIfNeeded() {
+        if (!AxPcModeUtils.startTasksOverview(this)) {
+            return false;
+        }
+        mLaunchedPcModeOverview = true;
+        finish();
+        return true;
     }
 
     @Override
@@ -538,6 +552,10 @@ public final class RecentsActivity extends StatefulActivity<RecentsState> implem
 
     @Override
     protected void onDestroy() {
+        if (mLaunchedPcModeOverview) {
+            super.onDestroy();
+            return;
+        }
         RecentsView recentsView = getOverviewPanel();
         if (recentsView != null) {
             recentsView.destroy();

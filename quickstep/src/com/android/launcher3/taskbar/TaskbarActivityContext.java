@@ -1143,6 +1143,10 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
         return mHideImeNavBar;
     }
 
+    public boolean isPcModeEnabled() {
+        return Settings.Secure.getInt(getContentResolver(), "ax_pc_mode", 0) == 1;
+    }
+
     public int getCornerRadius() {
         return isPhoneMode() ? 0 : getResources().getDimensionPixelSize(
                 R.dimen.persistent_taskbar_corner_radius);

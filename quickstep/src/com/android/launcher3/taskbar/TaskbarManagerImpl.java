@@ -162,6 +162,9 @@ public class TaskbarManagerImpl {
     public static final Uri NAV_BAR_IME_URI = Settings.Secure.getUriFor(
             "sysui_show_nav_bar_ime");
 
+    public static final Uri AX_PC_MODE = Settings.Secure.getUriFor(
+            "ax_pc_mode");
+
     private final Context mBaseContext;
     private final int mPrimaryDisplayId;
     private final TaskbarNavButtonCallbacks mNavCallbacks;
@@ -451,6 +454,11 @@ public class TaskbarManagerImpl {
                 .forEach(getTaskbarUiThread(),
                         v -> onSettingChanged(!v, TaskbarActivityContext::isImeNavBarHidden));
         cleanupTasks.addCloseable(getTaskbarUiThread(), navBarImeSafeCloseable);
+
+        var axPcModeSafeCloseable = settingsCache.getListenableRef(AX_PC_MODE)
+                .forEach(getTaskbarUiThread(),
+                        v -> onSettingChanged(v, TaskbarActivityContext::isPcModeEnabled));
+        cleanupTasks.addCloseable(getTaskbarUiThread(), axPcModeSafeCloseable);
 
         SimpleBroadcastReceiver shutdownReceiver = new SimpleBroadcastReceiver(
                 mBaseContext,

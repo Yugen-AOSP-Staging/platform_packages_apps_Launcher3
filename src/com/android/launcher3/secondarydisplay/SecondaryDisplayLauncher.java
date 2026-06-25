@@ -76,6 +76,7 @@ import com.android.launcher3.model.data.WorkspaceData;
 import com.android.launcher3.popup.PopupContainerWithArrow;
 import com.android.launcher3.touch.ItemClickHandler.ItemClickProxy;
 import com.android.launcher3.util.ApiWrapper;
+import com.android.launcher3.util.AxPcModeUtils;
 import com.android.launcher3.util.PackageUserKey;
 import com.android.launcher3.util.Preconditions;
 import com.android.launcher3.util.Themes;
@@ -184,6 +185,11 @@ public class SecondaryDisplayLauncher extends BaseActivity implements BgDataMode
         );
 
         mSecondaryDisplayDelegate.onCreate(this);
+        launchPcModeIfNeeded();
+    }
+
+    private void launchPcModeIfNeeded() {
+        AxPcModeUtils.startSecondaryLauncher(this, getDisplayId());
     }
 
     /** Set the status bar icon colours depending on wallpaper hint. */
@@ -223,6 +229,7 @@ public class SecondaryDisplayLauncher extends BaseActivity implements BgDataMode
     @Override
     public void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        launchPcModeIfNeeded();
 
         if (Intent.ACTION_MAIN.equals(intent.getAction())) {
             mSecondaryDisplayDelegate.onHomeIntent(intent);
@@ -290,9 +297,15 @@ public class SecondaryDisplayLauncher extends BaseActivity implements BgDataMode
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        mSecondaryDisplayDelegate.onDestroy(this);
-        mModel.removeCallbacks(this);
-        mWallpaperManager.removeOnColorsChangedListener(mWallpaperColorsListener);
+        if (mSecondaryDisplayDelegate != null) {
+            mSecondaryDisplayDelegate.onDestroy(this);
+        }
+        if (mModel != null) {
+            mModel.removeCallbacks(this);
+        }
+        if (mWallpaperManager != null) {
+            mWallpaperManager.removeOnColorsChangedListener(mWallpaperColorsListener);
+        }
     }
 
     public boolean isAppDrawerShown() {
