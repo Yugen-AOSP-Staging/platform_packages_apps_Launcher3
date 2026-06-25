@@ -226,6 +226,15 @@ public class TaskOverlayFactory {
             }
         }
 
+        protected void enterSplitSelect() {
+            RecentsView recentsView = mTaskContainer.getTaskView().getRecentsView();
+            if (recentsView == null) return;
+            int stagePosition = mTaskContainer.getStagePosition();
+            recentsView.initiateSplitSelect(mTaskContainer, stagePosition,
+                    com.android.launcher3.util.SplitConfigurationOptions
+                            .getLogEventForPosition(stagePosition));
+        }
+
         protected void saveAppPair() {
             GroupedTaskView taskView = (GroupedTaskView) mTaskContainer.getTaskView();
             taskView.getRecentsView().getSplitSelectController().getAppPairsController()
@@ -401,6 +410,20 @@ public class TaskOverlayFactory {
             public void onScreenshot() {
                 endLiveTileMode(() -> saveScreenshot(mTask));
             }
+
+            public void onSplit() {
+                endLiveTileMode(TaskOverlay.this::enterSplitSelect);
+            }
+
+            public void onSaveAppPair() {
+                endLiveTileMode(TaskOverlay.this::saveAppPair);
+            }
+
+            public void onClearAll() {
+                RecentsView recentsView = mTaskContainer.getTaskView().getRecentsView();
+                if (recentsView == null) return;
+                recentsView.dismissAllTasks();
+            }
         }
     }
 
@@ -411,5 +434,13 @@ public class TaskOverlayFactory {
     public interface OverlayUICallbacks {
         /** User has indicated they want to screenshot the current task. */
         void onScreenshot();
+
+        /** User wants to start split screen with current app. */
+        void onSplit();
+
+        /** User wants to save an app pair with current group of apps. */
+        void onSaveAppPair();
+
+        void onClearAll();
     }
 }

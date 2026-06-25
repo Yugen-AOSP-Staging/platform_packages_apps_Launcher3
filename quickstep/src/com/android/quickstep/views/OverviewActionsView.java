@@ -24,7 +24,10 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 
 import androidx.annotation.IntDef;
@@ -126,6 +129,12 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
 
     /** Container for the action buttons below a focused, non-split Overview tile. */
     protected LinearLayout mActionButtons;
+    private ImageButton mSplitButton;
+    /**
+     * The "save app pair" button. Currently this is the only button that is not contained in
+     * mActionButtons, since it is the sole button that appears for a grouped task.
+     */
+    private Button mSaveAppPairButton;
 
     @ActionsHiddenFlags
     private int mHiddenFlags;
@@ -160,15 +169,17 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         // These will take up the same space on the screen and alternate visibility as needed.
         // Currently, the only grouped task action is "save app pairs".
         mActionButtons = findViewById(R.id.action_buttons);
+        mSaveAppPairButton = findViewById(R.id.action_save_app_pair);
         // Initialize a list to hold alphas for mActionButtons and any group action buttons.
         mMultiValueAlpha = new MultiValueAlpha(mActionButtons, NUM_ALPHAS);
         mMultiValueAlpha.setUpdateVisibility(true);
 
-        // The screenshot button is implemented as a Button in launcher3 and NexusLauncher, but is
-        // an ImageButton in go launcher (does not share a common class with Button). Take care when
-        // casting this.
         View screenshotButton = findViewById(R.id.action_screenshot);
         screenshotButton.setOnClickListener(this);
+        mSplitButton = findViewById(R.id.action_split);
+        mSplitButton.setOnClickListener(this);
+        findViewById(R.id.action_clear_all).setOnClickListener(this);
+        mSaveAppPairButton.setOnClickListener(this);
     }
 
     /**
@@ -188,6 +199,12 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         int id = view.getId();
         if (id == R.id.action_screenshot) {
             mCallbacks.onScreenshot();
+        } else if (id == R.id.action_split) {
+            mCallbacks.onSplit();
+        } else if (id == R.id.action_clear_all) {
+            mCallbacks.onClearAll();
+        } else if (id == R.id.action_save_app_pair) {
+            mCallbacks.onSaveAppPair();
         }
     }
 
@@ -243,6 +260,9 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         boolean showActions = !mIsGroupedTask;
         Log.d(TAG, "updateActionButtonsVisibility() called: showActions = [" + showActions + "]");
         mMultiValueAlpha.get(INDEX_GROUPED_ALPHA).setValue(showActions ? 1 : 0);
+        if (mSaveAppPairButton != null) {
+            mSaveAppPairButton.setVisibility(mIsGroupedTask ? View.VISIBLE : View.GONE);
+        }
     }
 
     public MultiPropertyFactory<View>.MultiProperty getContentAlpha() {
@@ -269,7 +289,9 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
      * Returns the visibility of the overview actions buttons.
      */
     public boolean areActionsButtonsVisible() {
-        return mActionButtons.getVisibility() == View.VISIBLE;
+        return mActionButtons.getVisibility() == View.VISIBLE
+                || (mSaveAppPairButton != null
+                        && mSaveAppPairButton.getVisibility() == View.VISIBLE);
     }
 
     /**
@@ -283,6 +305,9 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
     /** Updates vertical margins for different navigation mode or configuration changes. */
     public void updateVerticalMargin(NavigationMode mode) {
         updateActionBarPosition(mActionButtons);
+        if (mSaveAppPairButton != null) {
+            updateActionBarPosition(mSaveAppPairButton);
+        }
     }
 
     /** Positions actions buttons according to device settings and insets. */
@@ -294,14 +319,14 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         LayoutParams actionParams = (LayoutParams) actionBar.getLayoutParams();
         actionParams.setMargins(
                 actionParams.leftMargin, mDp.getOverviewProfile().getActionsTopMarginPx(),
-                actionParams.rightMargin, getBottomMargin());
+                actionParams.rightMargin, getBottomMargin(actionBar));
     }
 
     public void updateOrientationState(RecentsOrientedState orientedState) {
         // Implemented in Launcher Go
     }
 
-    private int getBottomMargin() {
+    private int getBottomMargin(View actionBar) {
         if (mDp == null) {
             return 0;
         }
@@ -313,11 +338,22 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
             return modalTaskbarHeight + mDp.getOverviewProfile().getActionsTopMarginPx();
         }
 
-        // Align to bottom of task Rect.
-        return mDp.getDeviceProperties().getHeightPx()
+        int bottomMargin = mDp.getDeviceProperties().getHeightPx()
                 - mTaskSize.bottom
                 - mDp.getOverviewProfile().getActionsTopMarginPx()
-                - mDp.getOverviewProfile().getActionsHeight();
+                - getActionBarHeight(actionBar);
+        return Math.max(mDp.getOverviewActionsClaimedSpaceBelow(), bottomMargin);
+    }
+
+    private int getActionBarHeight(View actionBar) {
+        ViewGroup.LayoutParams layoutParams = actionBar.getLayoutParams();
+        if (layoutParams.height > 0) {
+            return layoutParams.height;
+        }
+        int measuredHeight = actionBar.getMeasuredHeight();
+        return measuredHeight > 0
+                ? measuredHeight
+                : mDp.getOverviewProfile().getActionsHeight();
     }
 
     /**
@@ -328,5 +364,16 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         mTaskSize.set(taskSize);
         updateVerticalMargin(DisplayController.getNavigationMode(getContext()));
         requestLayout();
+
+        int splitIconRes = dp.isLeftRightSplit
+                ? R.drawable.ic_split_horizontal
+                : R.drawable.ic_split_vertical;
+        mSplitButton.setImageResource(splitIconRes);
+
+        int appPairIconRes = dp.isLeftRightSplit
+                ? R.drawable.ic_save_app_pair_left_right
+                : R.drawable.ic_save_app_pair_up_down;
+        mSaveAppPairButton.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                appPairIconRes, 0, 0, 0);
     }
 }
