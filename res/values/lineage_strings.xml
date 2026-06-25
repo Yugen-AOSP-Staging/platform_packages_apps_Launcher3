@@ -183,7 +183,7 @@
     <string name="trust_apps_info_protected">Protected apps require authentication to be opened from the launcher</string>
     <string name="lineageos_app_name" translatable="false">TsukiLauncher</string>
     <string name="home_settings_general_title">General</string>
-    <string name="home_settings_general_summary">Icon sizes and notification dots</string>
+    <string name="home_settings_general_summary">Icons, notification dots, and launcher blur</string>
     <string name="home_settings_icons_category">Icons</string>
     <string name="home_settings_notifications_category">Notifications</string>
     <string name="all_apps_drawer_settings_summary">Layout, folders, labels, icons, and background opacity</string>
@@ -279,4 +279,7 @@
     <string name="home_widgets_unlimited_size_summary">Allow widgets to use the full home screen grid while resizing</string>
     <string name="home_widgets_force_resize_title">Force widget resizing</string>
     <string name="home_widgets_force_resize_summary">Show resize controls even for widgets that do not advertise resizing</string>
+    <string name="pref_launcher_blur_category">Launcher blur</string>
+    <string name="pref_launcher_blur_radius_title">Blur radius</string>
+    <string name="pref_launcher_blur_radius_pixels">%1$d px</string>
 </resources>

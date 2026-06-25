@@ -33,6 +33,9 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.app.animation.Interpolators;
 import com.android.launcher3.Flags;
+import com.android.launcher3.LauncherPrefChangeListener;
+import com.android.launcher3.LauncherPrefs;
+import com.android.launcher3.LauncherPrefsExt;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.anim.AnimatedFloat;
@@ -51,7 +54,8 @@ import com.android.systemui.shared.system.BlurUtils;
  */
 public class BaseDepthControllerImpl<
         STATE extends BaseState<STATE>,
-        CONTAINER extends Context & StatefulContainer<STATE>> implements BaseDepthController {
+        CONTAINER extends Context & StatefulContainer<STATE>> implements BaseDepthController,
+        LauncherPrefChangeListener {
 
     // Includes both Wallpaper Zoom and Blur
     private static final FloatProperty<BaseDepthControllerImpl<?, ?>> DEPTH =
@@ -132,12 +136,14 @@ public class BaseDepthControllerImpl<
      * Info for early wakeup requests to SurfaceFlinger.
      */
     private final EarlyWakeupInfo mEarlyWakeupInfo = new EarlyWakeupInfo();
+    private final LauncherPrefs mLauncherPrefs;
 
     public BaseDepthControllerImpl(CONTAINER container, ListenableRef<Boolean> blurState) {
         mContainer = container;
         mCrossWindowBlursEnabled = blurState.getValue();
-        mMaxBlurRadius = container.getResources().getDimensionPixelSize(
-                R.dimen.max_depth_blur_radius_enhanced);
+        mLauncherPrefs = LauncherPrefs.get(container);
+        mMaxBlurRadius = getConfiguredMaxBlurRadius();
+        mLauncherPrefs.addListener(this, LauncherPrefsExt.LAUNCHER_BLUR_RADIUS);
         mWallpaperManager = container.getSystemService(WallpaperManager.class);
 
         MultiPropertyFactory<BaseDepthControllerImpl<?, ?>> depthProperty =
@@ -198,6 +204,31 @@ public class BaseDepthControllerImpl<
         mHasContentBehindContainer = hasContentBehindContainer;
     }
 
+    public void destroy() {
+        mLauncherPrefs.removeListener(this, LauncherPrefsExt.LAUNCHER_BLUR_RADIUS);
+    }
+
+    @Override
+    public void onPrefChanged(String key) {
+        if (LauncherPrefsExt.LAUNCHER_BLUR_RADIUS.getSharedPrefKey().equals(key)) {
+            updateMaxBlurRadius();
+        }
+    }
+
+    private void updateMaxBlurRadius() {
+        int maxBlurRadius = getConfiguredMaxBlurRadius();
+        if (mMaxBlurRadius == maxBlurRadius) {
+            return;
+        }
+        mMaxBlurRadius = maxBlurRadius;
+        applyDepthAndBlur(null, false, false);
+    }
+
+    private int getConfiguredMaxBlurRadius() {
+        return Utilities.boundToRange(
+                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS.get(mContainer), 0, 100);
+    }
+
     public void pauseBlursOnWindows(boolean pause) {
         if (mPauseBlurs == pause) {
             return;
@@ -212,7 +243,7 @@ public class BaseDepthControllerImpl<
     @VisibleForTesting
     public boolean shouldBlur() {
         boolean hasOpaqueBg = mContainer.getScrimView().isFullyOpaque();
-        return mCrossWindowBlursEnabled && !hasOpaqueBg && !mPauseBlurs;
+        return mCrossWindowBlursEnabled && mMaxBlurRadius > 0 && !hasOpaqueBg && !mPauseBlurs;
     }
 
     protected void onInvalidSurface() { }

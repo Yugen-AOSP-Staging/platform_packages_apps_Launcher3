@@ -105,6 +105,17 @@ public class DepthController<
         }
     }
 
+    public void dispose() {
+        destroy();
+        if (mOnAttachListener != null) {
+            if (mContainer.getRootView() != null) {
+                mContainer.getRootView().removeOnAttachStateChangeListener(mOnAttachListener);
+            }
+            mOnAttachListener = null;
+        }
+        mContainer.getScrimView().removeOpaquenessListener(mOpaquenessListener);
+    }
+
     /**
      * Sets if the underlying activity is started or not
      */
