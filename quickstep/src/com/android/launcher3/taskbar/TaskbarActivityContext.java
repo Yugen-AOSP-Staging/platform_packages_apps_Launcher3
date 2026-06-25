@@ -294,6 +294,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
 
     private NavigationMode mNavMode;
     private boolean mImeDrawsImeNavBar;
+    private boolean mHideImeNavBar;
 
     /**
      * Static return value of {@link #isImeDocked}, used for testing only. A {@code null} value will
@@ -374,6 +375,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
         mPrimaryDisplayId = primaryDisplayId;
         mWindowContext = windowContext;
         SettingsCache settingsCache = SettingsCache.INSTANCE.get(this);
+        mHideImeNavBar = !settingsCache.getValue(NAV_BAR_IME_URI);
         mIsUserSetupComplete = settingsCache.getValue(URI_USER_SETUP_COMPLETE);
         mIsNavBarKidsMode = settingsCache.getValue(URI_NAV_BAR_KIDS_MODE);
         mIsTaskbarEnabled = settingsCache.getValue(URI_ENABLE_TASKBAR);
@@ -708,6 +710,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
         }
         mNavMode = getNavigationMode();
         mTaskbarUiState.setNavigationMode(mNavMode);
+        mHideImeNavBar = !SettingsCache.INSTANCE.get(this).getValue(NAV_BAR_IME_URI);
 
         if (mControllers != null) {
             mControllers.taskbarEduTooltipController.updateShouldShowEduOnAppLaunch();
@@ -749,6 +752,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
  *                     for the taskbar create/recreate process.
      */
     public void init(@NonNull TaskbarSharedState sharedState, boolean userUnlocked, int duration) {
+        mImeDrawsImeNavBar = !mHideImeNavBar && isPrimaryDisplay();
         mLastRequestedNonFullscreenSize = getDefaultTaskbarWindowSize();
         mWindowLayoutParams = createAllWindowParams();
         mLastUpdatedLayoutParams = new WindowManager.LayoutParams();
@@ -1133,6 +1137,10 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
 
     public boolean imeDrawsImeNavBar() {
         return mImeDrawsImeNavBar;
+    }
+
+    public boolean isImeNavBarHidden() {
+        return mHideImeNavBar;
     }
 
     public int getCornerRadius() {

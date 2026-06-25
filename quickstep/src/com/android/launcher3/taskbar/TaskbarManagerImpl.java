@@ -159,6 +159,9 @@ public class TaskbarManagerImpl {
     public static final Uri NAVIGATION_BAR_HINT_URI = Settings.System.getUriFor(
             "navigation_bar_hint");
 
+    public static final Uri NAV_BAR_IME_URI = Settings.Secure.getUriFor(
+            "sysui_show_nav_bar_ime");
+
     private final Context mBaseContext;
     private final int mPrimaryDisplayId;
     private final TaskbarNavButtonCallbacks mNavCallbacks;
@@ -443,6 +446,11 @@ public class TaskbarManagerImpl {
                 .forEach(getTaskbarUiThread(),
                         v -> onTaskbarChanged(v, TaskbarActivityContext::isNavbarHintEnabled));
         cleanupTasks.addCloseable(getTaskbarUiThread(), enableNavbarHintSafeCloseable);
+
+        var navBarImeSafeCloseable = settingsCache.getListenableRef(NAV_BAR_IME_URI)
+                .forEach(getTaskbarUiThread(),
+                        v -> onSettingChanged(!v, TaskbarActivityContext::isImeNavBarHidden));
+        cleanupTasks.addCloseable(getTaskbarUiThread(), navBarImeSafeCloseable);
 
         SimpleBroadcastReceiver shutdownReceiver = new SimpleBroadcastReceiver(
                 mBaseContext,
