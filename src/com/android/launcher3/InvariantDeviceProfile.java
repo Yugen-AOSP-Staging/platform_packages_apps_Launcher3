@@ -16,18 +16,18 @@
 
 package com.android.launcher3;
 
-import static com.android.launcher3.LauncherPrefs.ALLAPPS_THEMED_ICONS;
 import static com.android.launcher3.LauncherPrefs.DB_FILE;
-import static com.android.launcher3.LauncherPrefs.DRAWER_OPEN_KEYBOARD;
-import static com.android.launcher3.LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE;
 import static com.android.launcher3.LauncherPrefs.FIXED_LANDSCAPE_MODE;
 import static com.android.launcher3.LauncherPrefs.GRID_NAME;
 import static com.android.launcher3.LauncherPrefs.NON_FIXED_LANDSCAPE_GRID_NAME;
-import static com.android.launcher3.LauncherPrefs.SHOW_DESKTOP_LABELS;
-import static com.android.launcher3.LauncherPrefs.SHOW_DRAWER_LABELS;
 import static com.android.launcher3.LauncherPrefs.SHOW_HOTSEAT_QSB;
 import static com.android.launcher3.LauncherPrefs.SHOW_QSB_ON_HOMESCREEN;
 import static com.android.launcher3.LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN;
+import static com.android.launcher3.LauncherPrefsExt.ALLAPPS_THEMED_ICONS;
+import static com.android.launcher3.LauncherPrefsExt.DRAWER_OPEN_KEYBOARD;
+import static com.android.launcher3.LauncherPrefsExt.ENABLE_TWOLINE_ALLAPPS_TOGGLE;
+import static com.android.launcher3.LauncherPrefsExt.SHOW_DESKTOP_LABELS;
+import static com.android.launcher3.LauncherPrefsExt.SHOW_DRAWER_LABELS;
 import static com.android.launcher3.Utilities.dpiFromPx;
 import static com.android.launcher3.deviceprofile.parser.DeviceTypedMap.COUNT_SIZES;
 import static com.android.launcher3.deviceprofile.parser.DeviceTypedMap.INDEX_DEFAULT;

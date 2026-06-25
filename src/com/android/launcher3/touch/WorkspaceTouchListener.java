@@ -50,6 +50,7 @@ import com.android.launcher3.CellLayout;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherPrefs;
+import com.android.launcher3.LauncherPrefsExt;
 import com.android.launcher3.Workspace;
 import com.android.launcher3.dragndrop.DragLayer;
 import com.android.launcher3.logger.LauncherAtom;
@@ -260,7 +261,7 @@ public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListe
                 && mLongPressState != STATE_PENDING_PARENT_INFORM
                 && mLongPressState != STATE_COMPLETED
                 && mPowerManager != null) {
-            if (LauncherPrefs.SLEEP_GESTURE.get(mWorkspace.getContext())) {
+            if (LauncherPrefsExt.SLEEP_GESTURE.get(mWorkspace.getContext())) {
                 mLauncher.onDoubleTapToSleep((int) event.getRawX(), (int) event.getRawY());
                 mPowerManager.goToSleep(SystemClock.uptimeMillis(),
                         PowerManager.GO_TO_SLEEP_REASON_DOUBLE_TAP, 0);
