@@ -24,6 +24,7 @@ import android.os.SystemProperties;
 
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefsExt;
 import com.android.launcher3.LauncherState;
 import com.android.launcher3.LauncherUiState;
 import com.android.launcher3.R;
@@ -169,7 +170,9 @@ public class OverviewState extends LauncherState {
 
     @Override
     public int getWorkspaceScrimColor(Launcher launcher) {
-        return Themes.getAttrColor(launcher, R.attr.overviewScrimColor);
+        return LauncherPrefsExt.applyRecentsOverviewScrimOpacity(
+                launcher, Themes.getAttrColor(launcher, R.attr.overviewScrimColor));
+    }
     }
 
     @Override

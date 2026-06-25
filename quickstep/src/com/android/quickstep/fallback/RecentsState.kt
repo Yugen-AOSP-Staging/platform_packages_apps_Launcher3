@@ -21,6 +21,7 @@ import android.os.SystemProperties
 import androidx.annotation.FloatRange
 import com.android.app.animation.Interpolators
 import com.android.launcher3.DeviceProfile
+import com.android.launcher3.LauncherPrefsExt
 import com.android.launcher3.LauncherState
 import com.android.launcher3.LauncherState.FLAG_CLOSE_POPUPS
 import com.android.launcher3.OverviewFlags.enableHomeAsDefaultDeskForRecents
@@ -92,7 +93,11 @@ open class RecentsState(@JvmField val ordinal: Int, private val mFlags: Int) :
 
     /** For this state, what color scrim should be drawn behind overview. */
     fun getScrimColor(context: Context) =
-        if (hasFlag(FLAG_SCRIM)) Themes.getAttrColor(context, R.attr.overviewScrimColor)
+        if (hasFlag(FLAG_SCRIM))
+            LauncherPrefsExt.applyRecentsOverviewScrimOpacity(
+                context,
+                Themes.getAttrColor(context, R.attr.overviewScrimColor),
+            )
         else Color.TRANSPARENT
 
     open fun getOverviewScaleAndOffset(container: RecentsViewContainer) =
