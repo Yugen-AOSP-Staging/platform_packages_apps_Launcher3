@@ -130,6 +130,7 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
     /** Container for the action buttons below a focused, non-split Overview tile. */
     protected LinearLayout mActionButtons;
     private ImageButton mLockButton;
+    private ImageButton mFreeformButton;
     private ImageButton mSplitButton;
     /**
      * The "save app pair" button. Currently this is the only button that is not contained in
@@ -177,6 +178,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
 
         mLockButton = findViewById(R.id.action_lock);
         mLockButton.setOnClickListener(this);
+        mFreeformButton = findViewById(R.id.action_freeform);
+        mFreeformButton.setOnClickListener(this);
         View screenshotButton = findViewById(R.id.action_screenshot);
         screenshotButton.setOnClickListener(this);
         mSplitButton = findViewById(R.id.action_split);
@@ -204,6 +207,8 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
             mCallbacks.onLock();
         } else if (id == R.id.action_screenshot) {
             mCallbacks.onScreenshot();
+        } else if (id == R.id.action_freeform) {
+            mCallbacks.onFreeform();
         } else if (id == R.id.action_split) {
             mCallbacks.onSplit();
         } else if (id == R.id.action_clear_all) {
@@ -300,6 +305,17 @@ public class OverviewActionsView<T extends OverlayUICallbacks> extends FrameLayo
         mLockButton.setContentDescription(getContext().getString(isLocked
                 ? R.string.recent_task_option_unlock
                 : R.string.recent_task_option_lock));
+    }
+
+    public void setFreeformVisible(boolean visible) {
+        if (mFreeformButton == null) {
+            return;
+        }
+        int desiredVisibility = visible ? VISIBLE : GONE;
+        if (mFreeformButton.getVisibility() != desiredVisibility) {
+            mFreeformButton.setVisibility(desiredVisibility);
+            mActionButtons.requestLayout();
+        }
     }
 
     /**

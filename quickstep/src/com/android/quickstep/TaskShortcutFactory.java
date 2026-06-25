@@ -16,20 +16,21 @@
 
 package com.android.quickstep;
 
-import static android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM;
 import static android.content.Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS;
 import static android.view.Display.DEFAULT_DISPLAY;
 
+import static com.android.launcher3.util.OverviewReleaseFlags.enableGridOnlyOverview;
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_SYSTEM_SHORTCUT_FREE_FORM_TAP;
 import static com.android.launcher3.util.SplitConfigurationOptions.STAGE_POSITION_BOTTOM_OR_RIGHT;
 
 import android.app.ActivityOptions;
+import android.app.FreeformLauncher;
+import android.content.ComponentName;
 import android.graphics.Rect;
 import android.provider.Settings;
 import android.view.View;
 import android.view.WindowInsets;
 import android.window.DesktopExperienceFlags;
-import android.window.SplashScreen;
 
 import androidx.annotation.Nullable;
 
@@ -86,6 +87,14 @@ public interface TaskShortcutFactory {
             return Collections.singletonList(shortcut);
         }
         return null;
+    }
+
+    static boolean isFreeformAvailable(RecentsViewContainer container, Task task) {
+        return task.isDockable
+                && Settings.Global.getInt(
+                        container.asContext().getContentResolver(),
+                        Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 0) != 0
+                && !DesktopModeStatus.canEnterDesktopMode(container.asContext());
     }
 
     TaskShortcutFactory APP_INFO = new TaskShortcutFactory() {
@@ -166,7 +175,6 @@ public interface TaskShortcutFactory {
     }
 
     class FreeformSystemShortcut extends SystemShortcut<RecentsViewContainer> {
-
         private final TaskContainer mTaskContainer;
         private final LauncherEvent mLauncherEvent;
 
@@ -191,31 +199,18 @@ public interface TaskShortcutFactory {
         }
 
         private void startActivity() {
-            final ActivityOptions options = makeLaunchOptions(mTarget);
-            if (options == null) {
-                return;
-            }
             final Task.TaskKey taskKey = mTaskContainer.getTask().key;
-            final int taskId = taskKey.id;
-            options.setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_ICON);
-            if (ActivityManagerWrapper.getInstance().startActivityFromRecents(taskId,
-                    options)) {
-                mTarget.getStatsLogManager().logger().withItemInfo(mTaskContainer.getItemInfo())
-                            .log(mLauncherEvent);
+            ComponentName component = taskKey.getComponent();
+            if (component != null) {
+                FreeformLauncher.launch(component.getPackageName(), component.getClassName());
+            } else {
+                String packageName = taskKey.getPackageName();
+                if (packageName != null) {
+                    FreeformLauncher.launch(packageName);
+                }
             }
-        }
-
-        private ActivityOptions makeLaunchOptions(RecentsViewContainer container) {
-            ActivityOptions activityOptions = ActivityOptions.makeBasic();
-            activityOptions.setLaunchWindowingMode(WINDOWING_MODE_FREEFORM);
-            // Arbitrary bounds only because freeform is in dev mode right now
-            final View decorView = container.getWindow().getDecorView();
-            final WindowInsets insets = decorView.getRootWindowInsets();
-            final Rect r = new Rect(0, 0, decorView.getWidth() / 2, decorView.getHeight() / 2);
-            r.offsetTo(insets.getSystemWindowInsetLeft() + 50,
-                    insets.getSystemWindowInsetTop() + 50);
-            activityOptions.setLaunchBounds(r);
-            return activityOptions;
+            mTarget.getStatsLogManager().logger().withItemInfo(mTaskContainer.getItemInfo())
+                    .log(mLauncherEvent);
         }
     }
 
@@ -309,10 +304,7 @@ public interface TaskShortcutFactory {
         public List<SystemShortcut> getShortcuts(RecentsViewContainer container,
                 TaskContainer taskContainer) {
             final Task task = taskContainer.getTask();
-            if (!task.isDockable) {
-                return null;
-            }
-            if (!isAvailable(container)) {
+            if (!isFreeformAvailable(container, task)) {
                 return null;
             }
 
@@ -320,13 +312,6 @@ public interface TaskShortcutFactory {
                     R.drawable.ic_caption_desktop_button_foreground,
                     R.string.recent_task_option_freeform, container, taskContainer,
                     LAUNCHER_SYSTEM_SHORTCUT_FREE_FORM_TAP));
-        }
-
-        private boolean isAvailable(RecentsViewContainer container) {
-            return Settings.Global.getInt(
-                    container.asContext().getContentResolver(),
-                    Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT, 0) != 0
-                    && !DesktopModeStatus.canEnterDesktopMode(container.asContext());
         }
     };
 
