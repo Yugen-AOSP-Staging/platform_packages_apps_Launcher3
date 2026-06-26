@@ -292,4 +292,6 @@
     <string name="home_settings_overview_appearance_category">Appearance</string>
     <string name="pref_recents_overview_scrim_opacity_title">Overview scrim opacity</string>
     <string name="pref_recents_overview_scrim_opacity_percent">%1$d%%</string>
+    <string name="pref_launcher_blur_title">Enable launcher blur</string>
+    <string name="pref_launcher_blur_summary">Blur wallpaper behind launcher surfaces</string>
 </resources>

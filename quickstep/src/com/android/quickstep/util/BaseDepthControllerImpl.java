@@ -143,7 +143,9 @@ public class BaseDepthControllerImpl<
         mCrossWindowBlursEnabled = blurState.getValue();
         mLauncherPrefs = LauncherPrefs.get(container);
         mMaxBlurRadius = getConfiguredMaxBlurRadius();
-        mLauncherPrefs.addListener(this, LauncherPrefsExt.LAUNCHER_BLUR_RADIUS);
+        mLauncherPrefs.addListener(this,
+                LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
+                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS);
         mWallpaperManager = container.getSystemService(WallpaperManager.class);
 
         MultiPropertyFactory<BaseDepthControllerImpl<?, ?>> depthProperty =
@@ -205,12 +207,15 @@ public class BaseDepthControllerImpl<
     }
 
     public void destroy() {
-        mLauncherPrefs.removeListener(this, LauncherPrefsExt.LAUNCHER_BLUR_RADIUS);
+        mLauncherPrefs.removeListener(this,
+                LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
+                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS);
     }
 
     @Override
     public void onPrefChanged(String key) {
-        if (LauncherPrefsExt.LAUNCHER_BLUR_RADIUS.getSharedPrefKey().equals(key)) {
+        if (LauncherPrefsExt.LAUNCHER_BLUR_ENABLED.getSharedPrefKey().equals(key)
+                || LauncherPrefsExt.LAUNCHER_BLUR_RADIUS.getSharedPrefKey().equals(key)) {
             updateMaxBlurRadius();
         }
     }
@@ -225,6 +230,9 @@ public class BaseDepthControllerImpl<
     }
 
     private int getConfiguredMaxBlurRadius() {
+        if (!LauncherPrefsExt.LAUNCHER_BLUR_ENABLED.get(mContainer)) {
+            return 0;
+        }
         return Utilities.boundToRange(
                 LauncherPrefsExt.LAUNCHER_BLUR_RADIUS.get(mContainer), 0, 100);
     }
