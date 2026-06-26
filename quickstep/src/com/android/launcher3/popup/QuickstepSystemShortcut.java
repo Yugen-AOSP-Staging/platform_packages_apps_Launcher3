@@ -1,0 +1,57 @@
+/*
+ * Copyright (C) 2022 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.android.launcher3.popup;
+
+import android.view.View;
+
+import com.android.launcher3.R;
+import com.android.launcher3.model.data.ItemInfo;
+import com.android.launcher3.uioverrides.QuickstepLauncher;
+import com.android.quickstep.SystemUiProxy;
+
+/** {@link SystemShortcut.Factory} implementation to create quickstep shortcuts */
+public interface QuickstepSystemShortcut {
+
+    String TAG = "QuickstepSystemShortcut";
+
+    SystemShortcut.Factory<QuickstepLauncher> FORCE_STOP =
+            (activity, itemInfo, originalView) -> {
+                if (originalView == null || itemInfo.getTargetPackage() == null
+                        || !SystemUiProxy.INSTANCE.get(activity).isActive()) {
+                    return null;
+                }
+                return new ForceStopSystemShortcut(activity, itemInfo, originalView);
+            };
+
+    class ForceStopSystemShortcut extends SystemShortcut<QuickstepLauncher> {
+
+        ForceStopSystemShortcut(QuickstepLauncher launcher, ItemInfo itemInfo, View originalView) {
+            super(R.drawable.ic_gm_close_24, R.string.recent_task_option_force_stop, launcher,
+                    itemInfo, originalView);
+        }
+
+        @Override
+        public void onClick(View view) {
+            String packageName = mItemInfo.getTargetPackage();
+            if (packageName == null) {
+                return;
+            }
+            dismissTaskMenuView();
+            SystemUiProxy.INSTANCE.get(mTarget).forceStopPackage(packageName,
+                    mItemInfo.user.getIdentifier());
+        }
+    }
+}
