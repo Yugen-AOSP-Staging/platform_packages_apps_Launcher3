@@ -599,9 +599,7 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
         }
         shortcuts.add(DONT_SUGGEST_APP);
         shortcuts.add(PRIVATE_PROFILE_INSTALL);
-        if (Flags.enablePrivateSpace()) {
-            shortcuts.add(UNINSTALL_PRIVATE_APP);
-        }
+        shortcuts.add(UNINSTALL_APP);
         if (mBubbleFeatureConfig.areAppBubblesSupported()) {
             shortcuts.add(BUBBLE_SHORTCUT);
         }
