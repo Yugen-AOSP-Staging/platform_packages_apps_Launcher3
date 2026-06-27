@@ -145,7 +145,8 @@ public class BaseDepthControllerImpl<
         mMaxBlurRadius = getConfiguredMaxBlurRadius();
         mLauncherPrefs.addListener(this,
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
-                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS);
+                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS,
+                LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM);
         mWallpaperManager = container.getSystemService(WallpaperManager.class);
 
         MultiPropertyFactory<BaseDepthControllerImpl<?, ?>> depthProperty =
@@ -209,7 +210,8 @@ public class BaseDepthControllerImpl<
     public void destroy() {
         mLauncherPrefs.removeListener(this,
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
-                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS);
+                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS,
+                LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM);
     }
 
     @Override
@@ -217,6 +219,8 @@ public class BaseDepthControllerImpl<
         if (LauncherPrefsExt.LAUNCHER_BLUR_ENABLED.getSharedPrefKey().equals(key)
                 || LauncherPrefsExt.LAUNCHER_BLUR_RADIUS.getSharedPrefKey().equals(key)) {
             updateMaxBlurRadius();
+        } else if (LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM.getSharedPrefKey().equals(key)) {
+            applyDepthAndBlur(null, false, false);
         }
     }
 
@@ -277,7 +281,7 @@ public class BaseDepthControllerImpl<
         }
 
         if (windowToken != null) {
-            mWallpaperManager.setWallpaperZoomOut(windowToken, wallpaperZoom);
+            mWallpaperManager.setWallpaperZoomOut(windowToken, getWallpaperZoom(wallpaperZoom));
         }
 
         if (!BlurUtils.supportsBlursOnWindows()) {
@@ -343,6 +347,10 @@ public class BaseDepthControllerImpl<
     }
 
     protected void onDepthAndBlurApplied() {}
+
+    private float getWallpaperZoom(float depth) {
+        return LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM.get(mContainer) ? 0f : depth;
+    }
 
     /**
      * Sets the early wakeup state.
