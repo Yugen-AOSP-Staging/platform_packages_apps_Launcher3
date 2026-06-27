@@ -111,4 +111,6 @@
     <color name="widget_picker_toolbar_unselected_tab_background">@android:color/transparent</color>
     <color name="widget_picker_toolbar_selected_tab_content_color">@color/materialColorOnSecondaryContainer</color>
     <color name="widget_picker_toolbar_unselected_tab_content_color">@color/materialColorOnSurfaceVariant</color>
+    <color name="recent_app_locked_bg_color">@android:color/system_neutral1_50</color>
+    <color name="recent_app_locked_icon_color">@android:color/system_neutral2_700</color>
 </resources>

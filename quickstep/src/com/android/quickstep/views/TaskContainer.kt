@@ -77,6 +77,7 @@ class TaskContainer(
 
     fun onBind() =
         traceSection("TaskContainer.onBind") {
+            snapshotView.bind(task)
             if (enableRectMaximizedWindows()) {
                 taskContentView.cornerRadius = fullscreenDrawParams.currentCornerRadius
                 taskContentView.taskCornerRadius = fullscreenDrawParams.taskCornerRadius

@@ -41,6 +41,7 @@ import com.android.launcher3.util.LooperExecutor
 import com.android.quickstep.RecentsModel.RecentTasksChangedListener
 import com.android.quickstep.SystemUiProxy.GetRecentTasksException
 import com.android.quickstep.recents.data.RecentTasksKeysDataSource
+import com.android.quickstep.util.AxSandboxState
 import com.android.quickstep.util.DesktopTask
 import com.android.quickstep.util.GroupTask
 import com.android.quickstep.util.SingleTask
@@ -77,6 +78,7 @@ constructor(
     private val automationRepository: AutomationRepository,
     @LightweightBackground(UI) private val lightweightBackgroundExecutor: Executor,
     private val desktopState: DesktopState,
+    private val sandboxState: AxSandboxState,
 ) : RecentTasksKeysDataSource {
 
     private val keyguardManager: KeyguardManager? = context.getSystemService()
@@ -153,6 +155,11 @@ constructor(
             }
 
         tracker.addCloseable(sysUiProxy.recentTasksListeners.register(recentTasksListener))
+        val sandboxListener = Runnable {
+            onRecentTasksChanged(IRecentTasksListener.FLAG_TASK_ORDER)
+        }
+        sandboxState.addChangeListener(sandboxListener)
+        tracker.addCloseable { sandboxState.removeChangeListener(sandboxListener) }
     }
 
     /** Fetches the task keys skipping any local cache. */
@@ -398,9 +405,13 @@ constructor(
 
         return if (keyOnly) Task(taskKey)
         else
-            Task.from(taskKey, taskInfo, /* isLocked= */ lockedUsers[taskKey.userId]).apply {
+            Task.from(taskKey, taskInfo, /* isLocked= */ isAppLocked(taskKey, lockedUsers)).apply {
                 cornerRadius = extraTaskInfo?.cornerRadius ?: 0f
             }
+    }
+
+    private fun isAppLocked(taskKey: TaskKey, users: SparseBooleanArray): Boolean {
+        return sandboxState.hasAppLock(taskKey.packageName) || users[taskKey.userId]
     }
 
     private fun isTaskAutomated(taskKey: TaskKey): Boolean {
