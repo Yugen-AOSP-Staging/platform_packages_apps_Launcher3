@@ -45,6 +45,7 @@ import com.android.launcher3.homescreenfiles.FileOperationServiceProxy;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesProvider;
 import com.android.launcher3.icons.IconChangeTracker;
 import com.android.launcher3.icons.LauncherIcons.IconPool;
+import com.android.launcher3.icons.customicon.IconOverrideRepository;
 import com.android.launcher3.logging.DumpManager;
 import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.model.GridSizeMigrationLogic;
@@ -191,6 +192,7 @@ public interface LauncherBaseAppComponent {
 
     /** Tracker for any app icon changes */
     IconChangeTracker getIconChangeTracker();
+    IconOverrideRepository getIconOverrideRepository();
 
     /** Factory for qsb inflation */
     QsbWidgetFactory getQsbWidgetFactory();

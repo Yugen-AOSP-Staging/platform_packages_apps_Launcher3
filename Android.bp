@@ -352,6 +352,7 @@ android_library {
         "LauncherPluginLib",
         "ax_preferences",
         "ax_utils",
+        "ax_icon_loader",
         "launcher_log_protos_lite",
         "androidx-constraintlayout_constraintlayout",
         "androidx.recyclerview_recyclerview",
