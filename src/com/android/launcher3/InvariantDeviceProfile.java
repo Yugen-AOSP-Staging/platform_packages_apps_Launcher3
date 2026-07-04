@@ -25,6 +25,7 @@ import static com.android.launcher3.LauncherPrefs.GRID_NAME;
 import static com.android.launcher3.LauncherPrefs.NON_FIXED_LANDSCAPE_GRID_NAME;
 import static com.android.launcher3.LauncherPrefs.SHOW_DESKTOP_LABELS;
 import static com.android.launcher3.LauncherPrefs.SHOW_DRAWER_LABELS;
+import static com.android.launcher3.LauncherPrefs.SHOW_HOTSEAT_QSB;
 import static com.android.launcher3.LauncherPrefs.SHOW_QSB_ON_HOMESCREEN;
 import static com.android.launcher3.LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN;
 import static com.android.launcher3.Utilities.dpiFromPx;
@@ -256,7 +257,8 @@ public class InvariantDeviceProfile {
             } else if (ALLAPPS_THEMED_ICONS.getSharedPrefKey().equals(key) ||
                     DRAWER_OPEN_KEYBOARD.getSharedPrefKey().equals(key) ||
                     SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key) ||
-                    SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key)) {
+                    SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key) ||
+                    SHOW_HOTSEAT_QSB.getSharedPrefKey().equals(key)) {
                 onConfigChanged();
             }
         };
@@ -265,6 +267,7 @@ public class InvariantDeviceProfile {
                 ENABLE_TWOLINE_ALLAPPS_TOGGLE,
                 WORKSPACE_ITEMS_LABEL_HIDDEN,
                 SHOW_QSB_ON_HOMESCREEN,
+                SHOW_HOTSEAT_QSB,
                 ALLAPPS_THEMED_ICONS,
                 DRAWER_OPEN_KEYBOARD,
                 SHOW_DESKTOP_LABELS,
@@ -274,7 +277,9 @@ public class InvariantDeviceProfile {
                 ENABLE_TWOLINE_ALLAPPS_TOGGLE,
                 WORKSPACE_ITEMS_LABEL_HIDDEN,
                 SHOW_QSB_ON_HOMESCREEN,
+                SHOW_HOTSEAT_QSB,
                 ALLAPPS_THEMED_ICONS,
+                DRAWER_OPEN_KEYBOARD,
                 SHOW_DESKTOP_LABELS,
                 SHOW_DRAWER_LABELS));
 
@@ -387,9 +392,10 @@ public class InvariantDeviceProfile {
             if (com.android.systemui.shared.Flags.workspaceItemsLabelHidden()) {
                 builder.setIsWorkspaceItemsLabelHidden(mPrefs.get(WORKSPACE_ITEMS_LABEL_HIDDEN));
             }
-            if (Flags.enableFixedQsbAtBottom()) {
-                builder.setShowQsbInHotseat(mPrefs.get(SHOW_QSB_ON_HOMESCREEN));
-            }
+            builder.setShowQsbInHotseat(
+                    LauncherPrefs.isHotseatQsbEnabled(context)
+                            && (!Flags.enableFixedQsbAtBottom()
+                                    || mPrefs.get(SHOW_QSB_ON_HOMESCREEN)));
             localSupportedProfiles.add(builder.build());
 
             // Wallpaper size should be the maximum of the all possible sizes Launcher expects

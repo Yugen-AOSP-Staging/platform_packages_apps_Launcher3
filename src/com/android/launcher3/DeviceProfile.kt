@@ -113,6 +113,10 @@ data class DeviceProfile(
     val insets: Rect
         get() = deviceProperties.insets
 
+    /** Whether the hotseat QSB is enabled for this profile. */
+    val isHotseatQsbEnabled: Boolean
+        get() = hotseatProfile.qsbHeight > 0
+
     /** Gets the number of panels within the workspace. */
     val panelCount: Int
         get() = deviceProperties.panelCount
@@ -353,9 +357,9 @@ data class DeviceProfile(
         } else if (isScalableGrid) {
             val iconExtraSpacePx =
                 workspaceProfile.iconSizePx - getIconVisibleSizePx(workspaceProfile.iconSizePx)
+            val qsbWidth = if (isHotseatQsbEnabled) hotseatProfile.qsbWidth else 0
             val sideSpacing =
-                ((deviceProperties.availableWidthPx -
-                    (hotseatProfile.qsbWidth + iconExtraSpacePx)) / 2)
+                ((deviceProperties.availableWidthPx - (qsbWidth + iconExtraSpacePx)) / 2)
             hotseatBarPadding[sideSpacing, 0, sideSpacing] = hotseatBarBottomPadding
         } else {
             // We want the edges of the hotseat to line up with the edges of the workspace, but the
@@ -416,7 +420,8 @@ data class DeviceProfile(
 
     private val additionalQsbSpace: Int
         get() =
-            if (hotseatProfile.isQsbInline) (hotseatProfile.qsbWidth + hotseatProfile.borderSpace)
+            if (isHotseatQsbEnabled && hotseatProfile.isQsbInline)
+                (hotseatProfile.qsbWidth + hotseatProfile.borderSpace)
             else 0
 
     /** Calculate how much space the hotseat needs to be shown completely */
@@ -430,18 +435,21 @@ data class DeviceProfile(
 
     /** Returns the number of pixels the QSB is translated from the bottom of the screen. */
     val qsbOffsetY: Int
-        get() = hotseatProfile.run {
-            if (isQsbInline) {
-                (hotseatBarBottomPadding - ((qsbHeight - cellHeightPx) / 2))
-            } else if (deviceProperties.taskbarConfiguration.isTaskbarPresent) { // QSB on top
-                (barSizePx - qsbHeight + qsbShadowHeight)
-            } else {
-                barBottomSpacePx - qsbShadowHeight
+        get() =
+            if (!isHotseatQsbEnabled) {
+                0
+            } else hotseatProfile.run {
+                if (isQsbInline) {
+                    (hotseatBarBottomPadding - ((qsbHeight - cellHeightPx) / 2))
+                } else if (deviceProperties.taskbarConfiguration.isTaskbarPresent) { // QSB on top
+                    (barSizePx - qsbHeight + qsbShadowHeight)
+                } else {
+                    barBottomSpacePx - qsbShadowHeight
+                }
             }
-        }
 
     /** Returns the number of pixels the hotseat is translated from the bottom of the screen. */
-    private val hotseatBarBottomPadding: Int
+    val hotseatBarBottomPadding: Int
         get() = hotseatProfile.run {
             // QSB on top or inline
             if (deviceProperties.taskbarConfiguration.isTaskbarPresent || isQsbInline) {

@@ -89,6 +89,8 @@ constructor(
 
     private val executor = OSE_LOOPER
 
+    private var lastOseInfo: OSEInfo? = null
+
     init {
         if (Flags.enableFixedQsbAtBottom()) {
             // Update it before handleOseInfoUpdate
@@ -147,6 +149,15 @@ constructor(
         tracker.addCloseable(themePreference.forEach(executor) { updateWidgetSizeAsync() })
         tracker.addCloseable { idp.removeOnChangeListener(idpListener) }
         tracker.addCloseable(dumpManager.register(this))
+        val hotseatQsbPrefListener = LauncherPrefChangeListener { key ->
+            if (key == LauncherPrefs.SHOW_HOTSEAT_QSB.sharedPrefKey) {
+                executor.execute { handleQsbPreferenceChange() }
+            }
+        }
+        prefs.addListener(hotseatQsbPrefListener, LauncherPrefs.SHOW_HOTSEAT_QSB)
+        tracker.addCloseable {
+            prefs.removeListener(hotseatQsbPrefListener, LauncherPrefs.SHOW_HOTSEAT_QSB)
+        }
     }
 
     private fun setWidgetHiddenFlag(flag: Int, value: Boolean): Boolean {
@@ -167,10 +178,17 @@ constructor(
     }
 
     private fun handleOseInfoUpdate(info: OSEInfo) {
+        lastOseInfo = info
+
         // If the home screen widget is hidden, delete any bound widget
         if (oseWidgetHidden) {
             widgetHost.setActiveWidget(INVALID_APPWIDGET_ID, null)
             dispatchNullValues()
+            return
+        }
+
+        if (!LauncherPrefs.isHotseatQsbEnabled(context)) {
+            releaseActiveWidget()
             return
         }
 
@@ -223,6 +241,19 @@ constructor(
         }
     }
 
+    private fun handleQsbPreferenceChange() {
+        if (LauncherPrefs.isHotseatQsbEnabled(context)) {
+            lastOseInfo?.let { handleOseInfoUpdate(it) }
+        } else {
+            releaseActiveWidget()
+        }
+    }
+
+    private fun releaseActiveWidget() {
+        widgetHost.setActiveWidget(INVALID_APPWIDGET_ID, null)
+        dispatchNullValues()
+    }
+
     private fun updateWidgetSizeAsync() {
         val widgetId = widgetHost.getActiveWidgetId()
         if (widgetId != INVALID_APPWIDGET_ID) {
@@ -244,7 +275,7 @@ constructor(
 
     fun startConfigActivity(activity: Activity): Boolean {
         val widgetId = widgetHost.getActiveWidgetId()
-        if (widgetId == 0) {
+        if (widgetId == INVALID_APPWIDGET_ID) {
             Log.e(TAG, "Couldn't find a valid widgetId")
             return false
         }

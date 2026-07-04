@@ -96,7 +96,7 @@ data class HotseatProfileInitialValues(
             var qsbSpace: Int
             var minQsbMargin: Int
 
-            if (showQsbInHotseat || !Flags.enableFixedQsbAtBottom()) {
+            if (showQsbInHotseat) {
                 // For foldable (two panel), we inline the qsb if we have the screen open and we are
                 // in
                 // either Landscape or Portrait. This cal also be disabled in the device_profile.xml

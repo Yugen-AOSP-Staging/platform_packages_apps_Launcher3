@@ -445,7 +445,7 @@
     <dimen name="qsb_search_icon_padding_end">8dp</dimen>
     <dimen name="min_hotseat_icon_space">18dp</dimen>
     <dimen name="max_hotseat_icon_space">50dp</dimen>
-    <dimen name="min_hotseat_qsb_width">0dp</dimen>
+    <dimen name="min_hotseat_qsb_width">240dp</dimen>
     <dimen name="taskbar_unpinned_hit_rect_buffer">100dp</dimen>
     <dimen name="taskbar_pinned_hit_rect_buffer">20dp</dimen>
 
