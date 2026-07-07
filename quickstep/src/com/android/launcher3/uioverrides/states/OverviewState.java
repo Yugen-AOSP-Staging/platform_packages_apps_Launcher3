@@ -215,7 +215,7 @@ public class OverviewState extends LauncherState {
     protected float getDepthUnchecked(ActivityContext context) {
         // TODO(178661709): revert to always scaled
         return SystemProperties.getBoolean("ro.launcher.depth.overview", true)
-                ? DepthController.DEPTH_70_PERCENT
+                ? DepthController.DEPTH_85_PERCENT
                 : DepthController.DEPTH_0_PERCENT;
     }
 

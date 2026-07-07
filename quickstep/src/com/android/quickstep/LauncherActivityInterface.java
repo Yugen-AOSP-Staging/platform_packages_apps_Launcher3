@@ -47,6 +47,8 @@ import com.android.launcher3.dagger.LauncherAppSingleton;
 import com.android.launcher3.display.DisplayController;
 import com.android.launcher3.statehandlers.DesktopVisibilityController;
 import com.android.launcher3.statehandlers.LauncherDepthController;
+import com.android.launcher3.LauncherInitListener;
+import com.android.launcher3.statehandlers.DepthController;
 import com.android.launcher3.statemanager.StateManager;
 import com.android.launcher3.states.StateAnimationConfig;
 import com.android.launcher3.taskbar.TaskbarInteractor;
@@ -148,25 +150,7 @@ public final class LauncherActivityInterface extends
             boolean activityVisible,
             Consumer<AnimatorControllerWithResistance> callback) {
         notifyRecentsOfOrientation();
-        DefaultAnimationFactory factory = new DefaultAnimationFactory(container, callback) {
-            @Override
-            protected void createBackgroundToOverviewAnim(QuickstepLauncher activity,
-                    PendingAnimation pa) {
-                super.createBackgroundToOverviewAnim(activity, pa);
-
-                // Animate the blur and wallpaper zoom
-                float fromDepthRatio = BACKGROUND_APP.getDepth(activity);
-                float toDepthRatio = OVERVIEW.getDepth(activity);
-                pa.addFloat(getDepthController().stateDepth,
-                        new LauncherAnimUtils.ClampedProperty<>(
-                                MULTI_PROPERTY_VALUE, fromDepthRatio, toDepthRatio),
-                        fromDepthRatio, toDepthRatio, LINEAR);
-                if (activity.shouldUseWorkspaceFadeAnimation()) {
-                    activity.getWorkspace()
-                            .setStateWithAnimation(OVERVIEW, new StateAnimationConfig(), pa);
-                }
-            }
-        };
+        DefaultAnimationFactory factory = new DefaultAnimationFactory(container, callback);
 
         QuickstepLauncher launcher = factory.initBackgroundStateUI();
         // Since all apps is not visible, we can safely reset the scroll position.

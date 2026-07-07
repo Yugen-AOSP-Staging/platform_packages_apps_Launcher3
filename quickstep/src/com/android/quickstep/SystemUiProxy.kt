@@ -240,6 +240,8 @@ constructor(
     // Used to dedupe calls to SystemUI
     private var lastLauncherKeepClearAreaHeight = 0
     private var lastLauncherKeepClearAreaHeightVisible = false
+    private var lastLauncherWallpaperZoom = 0f
+    private var lastLauncherDepthWallpaperZoom = 0f
 
     private val asyncHandler =
         Handler(lightweightBackgroundExecutor.looper) { handleMessageAsync(it) }
@@ -376,6 +378,8 @@ constructor(
         LinkedHashSet(remoteTransitions).forEach { registerRemoteTransition(it) }
         setupTransactionQueue()
         setBackToLauncherCallback(backToLauncherCallback, backToLauncherRunner)
+        setLauncherWallpaperZoom(lastLauncherWallpaperZoom)
+        setLauncherDepthWallpaperZoom(lastLauncherDepthWallpaperZoom)
         setAssistantOverridesRequested(
             ContextualSearchInvoker(context).getSysUiAssistOverrideInvocationTypes()
         )
@@ -398,7 +402,12 @@ constructor(
     /**
      * Clear the proxy to release held resources and turn the majority of its operations into no-ops
      */
-    @MainThread fun clearProxy() = setInitializationParams(Bundle.EMPTY)
+    @MainThread
+    fun clearProxy() {
+        setLauncherWallpaperZoom(0f)
+        setLauncherDepthWallpaperZoom(0f)
+        setInitializationParams(Bundle.EMPTY)
+    }
 
     /** Adds a callback to be notified whenever the active state changes */
     fun addOnStateChangeListener(callback: Runnable) = stateChangeCallbacks.add(callback)
@@ -481,6 +490,22 @@ constructor(
         executeWithErrorLog({ "Failed call setOverrideHomeButtonLongPress" }) {
             systemUiProxy?.setOverrideHomeButtonLongPress(duration, slopMultiplier, haptic)
         }
+
+    fun setLauncherWallpaperZoom(zoomOut: Float) {
+        lastLauncherWallpaperZoom = zoomOut
+        executeWithErrorLog({ "Failed call setLauncherWallpaperZoom with arg: $zoomOut" }) {
+            systemUiProxy?.setLauncherWallpaperZoom(zoomOut)
+        }
+    }
+
+    fun getLauncherWallpaperZoom(): Float = lastLauncherWallpaperZoom
+
+    fun setLauncherDepthWallpaperZoom(zoomOut: Float) {
+        lastLauncherDepthWallpaperZoom = zoomOut
+        executeWithErrorLog({ "Failed call setLauncherDepthWallpaperZoom with arg: $zoomOut" }) {
+            systemUiProxy?.setLauncherDepthWallpaperZoom(zoomOut)
+        }
+    }
 
     fun notifyAccessibilityButtonClicked(displayId: Int) =
         executeWithErrorLog({ "Failed call notifyAccessibilityButtonClicked" }) {

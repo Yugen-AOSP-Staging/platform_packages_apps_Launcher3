@@ -283,6 +283,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
     private RemoteTransition mMoveDisplayTransition;
 
     private final LatencyTracker mLatencyTracker;
+    private final AxQuickstepTransitionManagerDelegate mAxTransitionDelegate;
 
     // Preemptive animation run whenever Launcher reappears and its mode is NORMAL (unless coming
     // from Keyguard). This animation is only triggered if another reveal animation is not already
@@ -334,6 +335,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
         mSystemUiProxy = SystemUiProxy.INSTANCE.get(mLauncher);
         mTaskViewUtils = TaskViewUtils.INSTANCE.get(mLauncher);
 
+        mAxTransitionDelegate = new AxQuickstepTransitionManagerDelegate(mLauncher);
         if (ENABLE_SHELL_STARTING_SURFACE) {
             mCleanupTask.add(mSystemUiProxy.getStartingWindowListeners()
                     .register(mStartingWindowListener)::close);
@@ -466,10 +468,11 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             }
         });
 
-        RemoteAnimationRunnerCompat appLaunchRunner = createAppLaunchRunner(v, onEndCallback);
-        IRemoteTransition appLaunchRemoteTransition =
-                createAppLaunchRemoteTransition(
-                        appLaunchRunner, v, onEndCallback::executeAllAndDestroy);
+        boolean useAxAnimation = mAxTransitionDelegate.useAppOpenAnimation(v);
+        RemoteAnimationRunnerCompat appLaunchRunner = createAppLaunchRunner(
+                v, onEndCallback, useAxAnimation);
+        IRemoteTransition appLaunchRemoteTransition = createAppLaunchRemoteTransition(
+                appLaunchRunner, v, onEndCallback::executeAllAndDestroy);
 
         RemoteTransition remoteTransition = new RemoteTransition(appLaunchRemoteTransition,
                 mLauncher.getIApplicationThread(), "QuickstepLaunch");
@@ -487,12 +490,10 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
         // Note that this duration is a guess as we do not know if the animation will be a
         // recents launch or not for sure until we know the opening app targets.
-        long duration = fromRecents
-                ? RECENTS_LAUNCH_DURATION
-                : APP_LAUNCH_DURATION;
-
-        long statusBarTransitionDelay = duration - STATUS_BAR_TRANSITION_DURATION
-                - STATUS_BAR_TRANSITION_PRE_DELAY;
+        long duration = mAxTransitionDelegate.getDuration(useAxAnimation, fromRecents);
+        long statusBarTransitionDelay =
+                mAxTransitionDelegate.getStatusBarTransitionDelay(
+                        useAxAnimation, fromRecents, duration);
       ActivityOptions options = ActivityOptions.makeRemoteAnimation(
               new RemoteAnimationAdapter(appLaunchRunner, duration, statusBarTransitionDelay),
               remoteTransition);
@@ -524,7 +525,8 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
      * {@link QuickstepTransitionManager#mAppLaunchRunner} is updated as a by-product of this
      * method.
      */
-    private RemoteAnimationRunnerCompat createAppLaunchRunner(View v, RunnableList onEndCallback) {
+    private RemoteAnimationRunnerCompat createAppLaunchRunner(
+            View v, RunnableList onEndCallback, boolean useAxAnimation) {
         ItemInfo tag = (ItemInfo) v.getTag();
         ContainerAnimationRunner containerRunner = null;
         if (tag != null && tag.shouldUseBackgroundAnimation()) {
@@ -534,7 +536,8 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
         }
 
         mAppLaunchRunner = containerRunner != null
-                ? containerRunner : new AppLaunchAnimationRunner(v, onEndCallback);
+                ? containerRunner : new AppLaunchAnimationRunner(
+                        v, onEndCallback, useAxAnimation);
         return new LauncherAnimationRunner(
                 mHandler, mAppLaunchRunner, true /* startAtFrontOfQueue */);
     }
@@ -667,21 +670,30 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             @NonNull AnimatedSurface[] appSurfaces,
             @NonNull AnimatedSurface[] wallpaperSurfaces,
             @NonNull AnimatedSurface[] nonAppSurfaces,
-            boolean launcherClosing) {
+            boolean launcherClosing,
+            @NonNull RemoteAnimationTarget[] appTargets,
+            @NonNull RemoteAnimationTarget[] wallpaperTargets,
+            @NonNull RemoteAnimationTarget[] nonAppTargets,
+            boolean useAxAnimation) {
         // Set the state animation first so that any state listeners are called
         // before our internal listeners.
         mLauncher.getStateManager().setCurrentAnimation(anim);
 
         // Note: the targetBounds are relative to the launcher
-        int startDelay = getSingleFrameMs(mLauncher);
+        int startDelay = useAxAnimation ? 0 : getSingleFrameMs(mLauncher);
         Animator windowAnimator = getOpeningWindowAnimators(
-                v, appSurfaces, wallpaperSurfaces, nonAppSurfaces, launcherClosing);
+                v, appSurfaces, wallpaperSurfaces, nonAppSurfaces, launcherClosing,
+                appTargets, wallpaperTargets, nonAppTargets, useAxAnimation);
         windowAnimator.setStartDelay(startDelay);
         anim.play(windowAnimator);
-        if (launcherClosing) {
+        if (launcherClosing
+                && (!useAxAnimation
+                        || mLauncher.isInState(ALL_APPS)
+                        || !areAllSurfacesTranslucent(appSurfaces))) {
             // Delay animation by a frame to avoid jank.
             Pair<AnimatorSet, Runnable> launcherContentAnimator =
-                    getLauncherContentAnimator(true /* isAppOpening */, startDelay, false);
+                    getLauncherContentAnimator(
+                            true /* isAppOpening */, startDelay, false, useAxAnimation);
             anim.play(launcherContentAnimator.first);
             anim.addListener(new AnimatorListenerAdapter() {
                 @Override
@@ -751,7 +763,13 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
      * @param skipAllAppsScale True if we want to avoid scaling All Apps
      */
     private Pair<AnimatorSet, Runnable> getLauncherContentAnimator(boolean isAppOpening,
-            int startDelay, boolean skipAllAppsScale) {
+            int startDelay, boolean skipAllAppsScale, boolean useAxAnimation) {
+        Pair<AnimatorSet, Runnable> axAnimator = mAxTransitionDelegate.getAppOpenContentAnimator(
+                useAxAnimation, isAppOpening, mDeviceProfile, startDelay);
+        if (axAnimator != null) {
+            return axAnimator;
+        }
+
         AnimatorSet launcherAnimator = new AnimatorSet();
         Runnable endListener;
 
@@ -912,7 +930,11 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             AnimatedSurface[] appSurfaces,
             AnimatedSurface[] wallpaperSurfaces,
             AnimatedSurface[] nonAppSurfaces,
-            boolean launcherClosing) {
+            boolean launcherClosing,
+            RemoteAnimationTarget[] appTargets,
+            RemoteAnimationTarget[] wallpaperTargets,
+            RemoteAnimationTarget[] nonAppTargets,
+            boolean useAxAnimation) {
         AnimatedSurfaces openingSurfaces = AnimatedSurfaces.from(appSurfaces,
                 wallpaperSurfaces, nonAppSurfaces, AnimatedSurface.Mode.OPENING);
         int rotationChange = getRotationChange(appSurfaces);
@@ -951,7 +973,21 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                         openingSurfaces.getFirstSurfaceTaskId()).windowType
                             == STARTING_WINDOW_TYPE_SPLASH_SCREEN;
 
-        AnimOpenProperties prop = new AnimOpenProperties(mLauncher.getResources(),
+        if (useAxAnimation) {
+            RemoteAnimationTargets openingTargets = new RemoteAnimationTargets(appTargets,
+                    wallpaperTargets, nonAppTargets, MODE_OPENING);
+            RemoteAnimationTarget target = openingTargets.getFirstAppTarget();
+            RemoteAnimationTarget navBarTarget =
+                    openingTargets.getNavBarRemoteAnimationTarget();
+            return AxQuickstepTransitionManagerExt.getOpeningWindowAnimators(
+                    mLauncher, mDeviceProfile, mSystemUiProxy, v,
+                    openingTargets, appTargets, rotationChange,
+                    windowTargetBounds, bottomInsetPos, target, cropToInset,
+                    appTargetsAreTranslucent, floatingView, launcherIconBounds, crop, matrix,
+                    surfaceApplier, navBarTarget, dragLayerBounds);
+        }
+
+        AnimOpenProperties prop = new AnimOpenProperties(mLauncher.getResources(), mDeviceProfile,
                 windowTargetBounds, launcherIconBounds, v, dragLayerBounds[0], dragLayerBounds[1],
                 hasSplashScreen, floatingView.isDifferentFromAppIcon());
         int left = prop.cropCenterXStart - prop.cropWidthStart / 2;
@@ -2187,7 +2223,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             if (mLauncher.isInState(LauncherState.ALL_APPS)) {
                 Pair<AnimatorSet, Runnable> contentAnimator =
                         getLauncherContentAnimator(false, LAUNCHER_RESUME_START_DELAY,
-                                skipAllAppsScale);
+                                skipAllAppsScale, false);
                 anim.play(contentAnimator.first);
                 anim.addListener(new AnimatorListenerAdapter() {
                     @Override
@@ -2284,10 +2320,13 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
         private final View mV;
         private final RunnableList mOnEndCallback;
+        private final boolean mUseAxAnimation;
 
-        AppLaunchAnimationRunner(View v, RunnableList onEndCallback) {
+        AppLaunchAnimationRunner(View v, RunnableList onEndCallback,
+                boolean useAxAnimation) {
             mV = v;
             mOnEndCallback = onEndCallback;
+            mUseAxAnimation = useAxAnimation;
         }
 
         @Override
@@ -2319,7 +2358,8 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                 skipFirstFrame = true;
             } else {
                 composeIconLaunchAnimator(anim, mV, appSurfaces, wallpaperSurfaces, nonAppSurfaces,
-                        launcherClosing);
+                        launcherClosing, appTargets, wallpaperTargets, nonAppTargets,
+                        mUseAxAnimation);
                 addCujInstrumentation(anim, Cuj.CUJ_LAUNCHER_APP_LAUNCH_FROM_ICON);
                 skipFirstFrame = false;
             }

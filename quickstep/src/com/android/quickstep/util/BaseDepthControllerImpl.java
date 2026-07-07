@@ -21,7 +21,6 @@ import android.app.WallpaperManager;
 import android.content.Context;
 import android.gui.EarlyWakeupInfo;
 import android.os.Binder;
-import android.os.IBinder;
 import android.os.Trace;
 import android.util.FloatProperty;
 import android.util.Log;
@@ -45,6 +44,7 @@ import com.android.launcher3.statemanager.StatefulContainer;
 import com.android.launcher3.util.ListenableRef;
 import com.android.launcher3.util.MultiPropertyFactory;
 import com.android.launcher3.util.MultiPropertyFactory.MultiProperty;
+import com.android.quickstep.SystemUiProxy;
 import com.android.systemui.shared.system.BlurUtils;
 
 /**
@@ -56,6 +56,10 @@ public class BaseDepthControllerImpl<
         STATE extends BaseState<STATE>,
         CONTAINER extends Context & StatefulContainer<STATE>> implements BaseDepthController,
         LauncherPrefChangeListener {
+    public static final float DEPTH_0_PERCENT = 0f;
+    public static final float DEPTH_60_PERCENT = 0.6f;
+    public static final float DEPTH_70_PERCENT = 0.7f;
+    public static final float DEPTH_85_PERCENT = 0.85f;
 
     // Includes both Wallpaper Zoom and Blur
     private static final FloatProperty<BaseDepthControllerImpl<?, ?>> DEPTH =
@@ -105,6 +109,7 @@ public class BaseDepthControllerImpl<
     private float mDepth;
     // Used just for animating wallpaper zoom without affecting blur.
     private final AnimatedFloat mWallpaperZoomOnly = new AnimatedFloat(this::applyDepthAndBlur);
+    private float mWallpaperZoomOverride = Float.NaN;
 
     protected SurfaceControl mBaseSurface;
     protected SurfaceControl mBaseSurfaceOverride;
@@ -212,6 +217,19 @@ public class BaseDepthControllerImpl<
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
                 LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT,
                 LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM);
+        SystemUiProxy.INSTANCE.get(mLauncher).setLauncherDepthWallpaperZoom(0f);
+    }
+
+    public void setWallpaperZoomOverride(float zoom) {
+        float override = Float.isNaN(zoom)
+                ? Float.NaN : Utilities.boundToRange(zoom, 0f, 1f);
+        if (Float.compare(mWallpaperZoomOverride, override) == 0) {
+            return;
+        }
+        mWallpaperZoomOverride = override;
+        if (!Float.isNaN(override)) {
+            applyDepthAndBlur();
+        }
     }
 
     @Override
@@ -278,15 +296,13 @@ public class BaseDepthControllerImpl<
     private void applyDepthAndBlur(@Nullable SurfaceTransaction surfaceTransaction,
             boolean applyImmediately, boolean skipSimilarBlur) {
 
-        IBinder windowToken = mContainer.getRootView().getWindowToken();
+
         float wallpaperZoom = mDepth;
         if (Flags.enableExpressiveFolderExpansion()) {
             wallpaperZoom = Math.max(wallpaperZoom, mWallpaperZoomOnly.value);
         }
-
-        if (windowToken != null) {
-            mWallpaperManager.setWallpaperZoomOut(windowToken, getWallpaperZoom(wallpaperZoom));
-        }
+        SystemUiProxy.INSTANCE.get(mContainer)
+                .setLauncherDepthWallpaperZoom(getWallpaperZoom(wallpaperZoom));
 
         if (!BlurUtils.supportsBlursOnWindows()) {
             return;
@@ -353,7 +369,10 @@ public class BaseDepthControllerImpl<
     protected void onDepthAndBlurApplied() {}
 
     private float getWallpaperZoom(float depth) {
-        return LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM.get(mContainer) ? 0f : depth;
+        if (LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM.get(mContainer)) {
+            return 0f;
+        }
+        return Float.isNaN(mWallpaperZoomOverride) ? depth : mWallpaperZoomOverride;
     }
 
     /**
