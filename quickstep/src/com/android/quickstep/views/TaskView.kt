@@ -438,6 +438,9 @@ constructor(
             applyScale()
         }
 
+    private val axStackTransform = AxTaskViewTransform()
+    private var axStackHidden = false
+
     private var dismissTranslationX = 0f
         set(value) {
             field = value
@@ -547,6 +550,8 @@ constructor(
     var splitAlpha by MultiPropertyDelegate(taskViewAlpha, Alpha.Split)
     private var modalAlpha by MultiPropertyDelegate(taskViewAlpha, Alpha.Modal)
     var animateToIconAlpha by MultiPropertyDelegate(taskViewAlpha, Alpha.AnimateToIcon)
+    private var appliedAxStackAlpha by MultiPropertyDelegate(taskViewAlpha, Alpha.AxStack)
+    private var axLaunchAlpha by MultiPropertyDelegate(taskViewAlpha, Alpha.AxLaunch)
 
     var shouldShowScreenshot = false
         get() = !isRunningTask || field
@@ -1374,6 +1379,63 @@ constructor(
         }
     }
 
+    protected open fun onIconUnloaded(taskContainer: TaskContainer) {
+        setIcon(taskContainer.iconView, null)
+        if (enableOverviewIconMenu()) {
+            taskContainer.iconView.setText(null)
+        }
+    }
+
+    protected fun setIcon(iconView: TaskViewIcon, icon: Drawable?) {
+        setAxStackIconAlpha(iconView, axStackTransform.getIconAlpha())
+        with(iconView) {
+            if (icon != null) {
+                setDrawable(icon)
+                asView().setOnClickListener {
+                    if (!confirmSecondSplitSelectApp()) {
+                        showTaskMenu(this)
+                    }
+                }
+                asView().setOnLongClickListener {
+                    requestDisallowInterceptTouchEvent(true)
+                    showTaskMenu(this)
+                }
+            } else {
+                setDrawable(null)
+                asView().setOnClickListener(null)
+                asView().setOnLongClickListener(null)
+            }
+        }
+    }
+
+    private fun setAxStackIconAlpha(iconView: TaskViewIcon, alpha: Float) {
+        iconView.setAxStackAlpha(alpha)
+        if (!enableOverviewIconMenu() && fullscreenProgress >= 1f) {
+            iconView.asView().visibility = INVISIBLE
+        }
+    }
+
+    @JvmOverloads
+    open fun setShouldShowScreenshot(
+        shouldShowScreenshot: Boolean,
+        thumbnailDatas: Map<Int, ThumbnailData?>? = null,
+    ) {
+        if (this.shouldShowScreenshot == shouldShowScreenshot) return
+        this.shouldShowScreenshot = shouldShowScreenshot
+        if (enableRefactorTaskThumbnail()) {
+            return
+        }
+
+        taskContainers.forEach {
+            val thumbnailData = thumbnailDatas?.get(it.task.key.id)
+            if (thumbnailData != null) {
+                it.thumbnailViewDeprecated.setThumbnail(it.task, thumbnailData)
+            } else {
+                it.thumbnailViewDeprecated.refresh()
+            }
+        }
+    }
+
     private fun onClick() {
         if (confirmSecondSplitSelectApp()) {
             Log.d(
@@ -1408,6 +1470,7 @@ constructor(
             "launchWithAnimation - initiating launch: $groupTask, " +
                 "partial trace: ${getTrimmedStackTrace("TaskView.launchWithAnimation")}",
         )
+        recentsView?.prepareTaskForLaunch(this)
         return if (isRunningTask && recentsView?.remoteTargetHandles != null) {
                 launchAsLiveTile(recentsView?.remoteTargetHandles!!)
             } else {
@@ -1678,6 +1741,9 @@ constructor(
 
     private fun showTaskMenu(iconView: IconAppChipView): Boolean {
         val recentsView = recentsView ?: return false
+        if (recentsView.snapToTaskIfNeeded(this)) {
+            return true
+        }
         if (!recentsView.canLaunchFullscreenTask()) {
             // Don't show menu when selecting second split screen app
             return true
@@ -1841,7 +1907,8 @@ constructor(
                 dismissScale *
                 animateToIconScale *
                 Utilities.mapRange(modalness, 1f, modalScale) *
-                curveScale
+                curveScale *
+                axStackTransform.getAppliedScale(fullscreenProgress)
         scaleX = scale
         scaleY = scale
         updateFullscreenParams()
@@ -1855,7 +1922,8 @@ constructor(
                 splitSelectTranslationX +
                 gridEndTranslationX +
                 persistentTranslationX +
-                animateToIconTranslationX
+                animateToIconTranslationX +
+                getAppliedAxStackTranslationX()
     }
 
     private fun applyTranslationY() {
@@ -1865,7 +1933,105 @@ constructor(
                 taskResistanceTranslationY +
                 splitSelectTranslationY +
                 persistentTranslationY +
-                animateToIconTranslationY
+                animateToIconTranslationY +
+                getAppliedAxStackTranslationY()
+    }
+
+    fun setAxStackTransform(
+        scale: Float,
+        translationX: Float,
+        translationY: Float,
+        depth: Float,
+        alpha: Float,
+        iconAlpha: Float,
+    ): Boolean {
+        val changes =
+            axStackTransform.set(scale, translationX, translationY, depth, alpha, iconAlpha)
+        if (changes == 0) {
+            return false
+        }
+        if (changes and AxTaskViewTransform.SCALE_CHANGED != 0) {
+            applyScale()
+        }
+        if (changes and AxTaskViewTransform.TRANSLATION_X_CHANGED != 0) {
+            applyTranslationX()
+        }
+        if (changes and AxTaskViewTransform.TRANSLATION_Y_CHANGED != 0) {
+            applyTranslationY()
+        }
+        if (changes and AxTaskViewTransform.DEPTH_CHANGED != 0) {
+            applyAxStackDepth()
+        }
+        if (changes and AxTaskViewTransform.ALPHA_CHANGED != 0) {
+            applyAxStackAlpha()
+        }
+        if (changes and AxTaskViewTransform.ICON_ALPHA_CHANGED != 0) {
+            val iconAlpha = axStackTransform.getIconAlpha()
+            taskContainers.forEach {
+                setAxStackIconAlpha(it.iconView, iconAlpha)
+            }
+        }
+        return changes and AxTaskViewTransform.SURFACE_CHANGED != 0
+    }
+
+    fun resetAxStackTransform(): Boolean {
+        val pinChanged = axStackTransform.setPinnedDuringFullscreen(false)
+        return setAxStackTransform(1f, 0f, 0f, 0f, 1f, 1f) || pinChanged
+    }
+
+    fun setAxStackTransformPinned(pinned: Boolean) {
+        if (!axStackTransform.setPinnedDuringFullscreen(pinned) || !hasAxStackTransform()) {
+            return
+        }
+        applyTranslationX()
+        applyTranslationY()
+        applyAxStackDepth()
+        applyAxStackAlpha()
+        applyScale()
+    }
+
+    fun getAxStackScale(): Float = axStackTransform.getScale()
+
+    fun getAxStackTranslationX(): Float = axStackTransform.getTranslationX()
+
+    fun getAxStackTranslationY(): Float = axStackTransform.getTranslationY()
+
+    fun getAxStackAlpha(): Float = axStackTransform.getAlpha()
+
+    fun getAxLaunchAlphaValue(): Float = axLaunchAlpha
+
+    fun setAxLaunchAlphaValue(alpha: Float) {
+        axLaunchAlpha = alpha
+    }
+
+    fun isAxStackIconVisible(): Boolean = axStackTransform.getIconAlpha() > 0f
+
+    fun getAppliedAxStackTranslationX(): Float =
+        axStackTransform.getAppliedTranslationX(fullscreenProgress)
+
+    fun getAppliedAxStackTranslationY(): Float =
+        axStackTransform.getAppliedTranslationY(fullscreenProgress)
+
+    private fun hasAxStackTransform(): Boolean = axStackTransform.isActive()
+
+    private fun applyAxStackDepth() {
+        elevation = axStackTransform.getAppliedDepth(fullscreenProgress)
+    }
+
+    private fun applyAxStackAlpha() {
+        val alpha = axStackTransform.getAppliedAlpha(fullscreenProgress)
+        appliedAxStackAlpha = alpha
+        if (alpha <= 0f) {
+            if (!axStackHidden && visibility == VISIBLE) {
+                visibility = INVISIBLE
+                axStackHidden = true
+            }
+        } else if (axStackHidden) {
+            if (visibility == INVISIBLE) {
+                visibility = VISIBLE
+            }
+            axStackHidden = false
+        }
     }
 
     private fun onGridProgressChanged() {
@@ -1875,9 +2041,27 @@ constructor(
     }
 
     protected open fun onFullscreenProgressChanged(fullscreenProgress: Float) {
+        if (!enableOverviewIconMenu()) {
+            val axStackIconAlpha = axStackTransform.getIconAlpha()
+            taskContainers.forEach {
+                val icon = it.iconView
+                icon.asView().visibility = if (fullscreenProgress < 1) VISIBLE else INVISIBLE
+                if (axStackIconAlpha != 1f) {
+                    setAxStackIconAlpha(icon, axStackIconAlpha)
+                }
+            }
+        }
         taskContainers.forEach { it.overlay.setFullscreenProgress(fullscreenProgress) }
         updateSettledProgressFullscreen(fullscreenProgress)
-        updateFullscreenParams()
+        if (hasAxStackTransform()) {
+            applyTranslationX()
+            applyTranslationY()
+            applyAxStackDepth()
+            applyAxStackAlpha()
+            applyScale()
+        } else {
+            updateFullscreenParams()
+        }
     }
 
     protected fun updateSettledProgressFullscreen(fullscreenProgress: Float) {
@@ -1921,6 +2105,8 @@ constructor(
             it.snapshotView.translationX = 0f
             it.snapshotView.translationY = 0f
         }
+        axLaunchAlpha = 1f
+        resetAxStackTransform()
         resetViewTransforms()
     }
 
@@ -1988,6 +2174,8 @@ constructor(
             Split,
             Modal,
             AnimateToIcon,
+            AxStack,
+            AxLaunch,
         }
 
         private enum class SettledProgress {

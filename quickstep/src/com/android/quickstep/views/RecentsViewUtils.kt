@@ -279,9 +279,9 @@ constructor(
             }
         } else {
             val centerPageIndex: Int = recentsView.pageNearestToCenterOfScreen
-            // 2 tasks either side of the central task
-            val lowerIndex = max(0, centerPageIndex - 2)
-            val upperIndex = centerPageIndex + 2
+            val visibleRange = recentsView.taskViewVisibleRange
+            val lowerIndex = max(0, centerPageIndex - visibleRange)
+            val upperIndex = centerPageIndex + visibleRange
 
             getTaskViewsWithIndexInParent().filter { (index, _) -> index in lowerIndex..upperIndex }
         }

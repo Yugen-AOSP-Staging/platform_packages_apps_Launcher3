@@ -64,7 +64,7 @@ constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
     defStyleRes: Int = 0,
-) : FrameLayout(context, attrs, defStyleAttr, defStyleRes) {
+) : FrameLayout(context, attrs, defStyleAttr, defStyleRes), TaskViewIcon {
 
     private var iconView: IconView? = null
     private var iconArrowView: ImageView? = null
@@ -131,6 +131,7 @@ constructor(
     var modalAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.Modal)
     var flexSplitAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.FlexSplit)
     var settledProgressAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.SettledProgress)
+    private var axStackAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.AxStack)
 
     private val viewTranslationX: MultiPropertyFactory<View> =
         MultiPropertyFactory(this, VIEW_TRANSLATE_X, INDEX_COUNT_TRANSLATION, SUM_AGGREGATOR)
@@ -252,14 +253,23 @@ constructor(
         appTitle?.text = text
     }
 
-    fun getDrawable(): Drawable? = iconView?.drawable
+    override fun getDrawable(): Drawable? = iconView?.drawable
 
     private var currentIconDrawableHash: Int = 0
 
-    fun setDrawable(icon: Drawable?) {
-        if (icon.hashCode() == currentIconDrawableHash) return
+    override fun setDrawable(icon: Drawable?) {
+        val hash = icon?.hashCode() ?: 0
+        if (hash == currentIconDrawableHash && icon != null) return
         iconView?.setDrawable(icon)
-        currentIconDrawableHash = icon.hashCode()
+        currentIconDrawableHash = hash
+    }
+
+    override fun setDrawableSize(iconWidth: Int, iconHeight: Int) {
+        iconView?.setDrawableSize(iconWidth, iconHeight)
+    }
+
+    override fun setIconOrientation(orientationState: com.android.quickstep.util.RecentsOrientedState, isGridTask: Boolean) {
+        setIconOrientationHandler(orientationState.orientationHandler)
     }
 
     override fun getMinimumWidth(): Int = min(maxWidth, collapsedMenuDefaultWidth)
@@ -386,6 +396,32 @@ constructor(
             appNameHorizontalMarginExpanded -
             arrowMarginEnd
 
+    override fun setIconColorTint(color: Int, amount: Float) {
+        // RecentsView's COLOR_TINT animates between 0 and 0.5f, we want to hide the app chip menu.
+        colorTintAlpha = Utilities.mapToRange(amount, 0f, 0.5f, 1f, 0f, Interpolators.LINEAR)
+    }
+
+    override fun setContentAlpha(alpha: Float) {
+        contentAlpha = alpha
+    }
+
+    override fun setModalAlpha(alpha: Float) {
+        modalAlpha = alpha
+    }
+
+    override fun setFlexSplitAlpha(alpha: Float) {
+        flexSplitAlpha = alpha
+    }
+
+    override fun setAxStackAlpha(alpha: Float) {
+        axStackAlpha = alpha
+    }
+
+    override fun getDrawableWidth(): Int = iconView?.drawableWidth ?: 0
+
+    override fun getDrawableHeight(): Int = iconView?.drawableHeight ?: 0
+
+    override fun asView(): View = this
     /** Gets the view split x-axis translation */
     fun getSplitTranslationX(): MultiPropertyFactory<View>.MultiProperty =
         viewTranslationX.get(INDEX_SPLIT_TRANSLATION)
@@ -692,6 +728,7 @@ constructor(
             /** Used to hide the app chip for 90:10 flex split. */
             FlexSplit,
             SettledProgress,
+            AxStack,
         }
 
         private const val INDEX_SPLIT_TRANSLATION = 0
