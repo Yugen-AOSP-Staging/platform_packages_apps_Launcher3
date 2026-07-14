@@ -145,7 +145,7 @@ public class BaseDepthControllerImpl<
         mMaxBlurRadius = getConfiguredMaxBlurRadius();
         mLauncherPrefs.addListener(this,
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
-                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS,
+                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT,
                 LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM);
         mWallpaperManager = container.getSystemService(WallpaperManager.class);
 
@@ -210,14 +210,14 @@ public class BaseDepthControllerImpl<
     public void destroy() {
         mLauncherPrefs.removeListener(this,
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
-                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS,
+                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT,
                 LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM);
     }
 
     @Override
     public void onPrefChanged(String key) {
         if (LauncherPrefsExt.LAUNCHER_BLUR_ENABLED.getSharedPrefKey().equals(key)
-                || LauncherPrefsExt.LAUNCHER_BLUR_RADIUS.getSharedPrefKey().equals(key)) {
+                || LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT.getSharedPrefKey().equals(key)) {
             updateMaxBlurRadius();
         } else if (LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM.getSharedPrefKey().equals(key)) {
             applyDepthAndBlur(null, false, false);
@@ -237,8 +237,12 @@ public class BaseDepthControllerImpl<
         if (!LauncherPrefsExt.LAUNCHER_BLUR_ENABLED.get(mContainer)) {
             return 0;
         }
-        return Utilities.boundToRange(
-                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS.get(mContainer), 0, 100);
+        int radiusPct = Utilities.boundToRange(
+                LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT.get(mContainer),
+                LauncherPrefsExt.LAUNCHER_BLUR_MIN_RADIUS_PCT,
+                LauncherPrefsExt.LAUNCHER_BLUR_MAX_RADIUS_PCT);
+        return Math.round(LauncherPrefsExt.LAUNCHER_BLUR_MAX_RADIUS_PX
+                * radiusPct / (float) LauncherPrefsExt.LAUNCHER_BLUR_MAX_RADIUS_PCT);
     }
 
     public void pauseBlursOnWindows(boolean pause) {
