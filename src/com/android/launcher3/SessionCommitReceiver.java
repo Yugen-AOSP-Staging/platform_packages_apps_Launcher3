@@ -105,7 +105,6 @@ public class SessionCommitReceiver extends BroadcastReceiver {
         if (user != null && UserCache.getInstance(context).getUserInfo(user).isPrivate()) {
             return false;
         }
-        return LauncherPrefs.getPrefs(context).getBoolean(ADD_ICON_PREFERENCE_KEY,
-                DefaultsValueProvider.get(context).getAddIconToHome());
+        return LauncherPrefs.get(context).get(LauncherPrefsExt.ADD_ICON_TO_HOME);
     }
 }

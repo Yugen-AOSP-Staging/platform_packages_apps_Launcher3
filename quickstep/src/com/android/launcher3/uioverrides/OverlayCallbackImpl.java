@@ -18,8 +18,6 @@ package com.android.launcher3.uioverrides;
 
 import android.app.Activity;
 import android.app.Application;
-import android.content.SharedPreferences;
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
@@ -27,6 +25,9 @@ import android.view.View;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DeviceProfile.OnDeviceProfileChangeListener;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefChangeListener;
+import com.android.launcher3.LauncherPrefs;
+import com.android.launcher3.LauncherPrefsExt;
 import com.android.systemui.plugins.shared.LauncherOverlayManager;
 import com.android.systemui.plugins.shared.LauncherOverlayManager.LauncherOverlayTouchProxy;
 
@@ -43,8 +44,8 @@ import java.io.PrintWriter;
  * Launcher}.
  */
 public class OverlayCallbackImpl
-        implements LauncherClientCallbacks, LauncherOverlayManager, LauncherOverlayTouchProxy,
-        OnSharedPreferenceChangeListener, OnDeviceProfileChangeListener,
+        implements LauncherPrefChangeListener, LauncherClientCallbacks, LauncherOverlayManager,
+        LauncherOverlayTouchProxy, OnDeviceProfileChangeListener,
         Application.ActivityLifecycleCallbacks, View.OnAttachStateChangeListener {
 
     private static final String KEY_ENABLE_MINUS_ONE = "pref_enable_minus_one";
@@ -57,11 +58,9 @@ public class OverlayCallbackImpl
 
     public OverlayCallbackImpl(Launcher launcher) {
         mLauncher = launcher;
-        SharedPreferences prefs = mLauncher.getSharedPrefs();
-        mClient = new LauncherClient(mLauncher, this, getClientOptions(prefs));
+        mClient = new LauncherClient(mLauncher, this, getClientOptions());
         mLauncher.setLauncherOverlay(this);
-
-        prefs.registerOnSharedPreferenceChangeListener(this);
+        LauncherPrefs.get(mLauncher).addListener(this, LauncherPrefsExt.ENABLE_MINUS_ONE);
         mLauncher.addOnDeviceProfileChangeListener(this);
         mLauncher.registerActivityLifecycleCallbacks(this);
         mLauncher.getWindow().getDecorView().addOnAttachStateChangeListener(this);
@@ -147,16 +146,16 @@ public class OverlayCallbackImpl
     public void onActivityDestroyed() {
         mClient.onDestroy();
         mLauncher.setLauncherOverlay(null);
-        mLauncher.getSharedPrefs().unregisterOnSharedPreferenceChangeListener(this);
+        LauncherPrefs.get(mLauncher).removeListener(this, LauncherPrefsExt.ENABLE_MINUS_ONE);
         mLauncher.removeOnDeviceProfileChangeListener(this);
         mLauncher.unregisterActivityLifecycleCallbacks(this);
         mLauncher.getWindow().getDecorView().removeOnAttachStateChangeListener(this);
     }
 
     @Override
-    public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+    public void onPrefChanged(String key) {
         if (KEY_ENABLE_MINUS_ONE.equals(key)) {
-            mClient.setClientOptions(getClientOptions(prefs));
+            mClient.setClientOptions(getClientOptions());
         }
     }
 
@@ -180,9 +179,9 @@ public class OverlayCallbackImpl
         mLauncherOverlayCallbacks = callbacks;
     }
 
-    private LauncherClient.ClientOptions getClientOptions(SharedPreferences prefs) {
+    private LauncherClient.ClientOptions getClientOptions() {
         return new LauncherClient.ClientOptions(
-                prefs.getBoolean(KEY_ENABLE_MINUS_ONE, true),
+                LauncherPrefs.get(mLauncher).get(LauncherPrefsExt.ENABLE_MINUS_ONE),
                 true, /* enableHotword */
                 true /* enablePrewarming */
         );
