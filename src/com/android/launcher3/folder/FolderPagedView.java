@@ -44,6 +44,7 @@ import com.android.launcher3.ShortcutAndWidgetContainer;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.apppairs.AppPairIcon;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
+import com.android.launcher3.folder.AxFolderExt;
 import com.android.launcher3.graphics.PathWrapper;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtils;
 import com.android.launcher3.keyboard.ViewGroupFocusHelper;
@@ -256,7 +257,9 @@ public class FolderPagedView extends PagedView<View> implements ClipPathView {
                     getContext()), null , api, BubbleTextView.DISPLAY_FOLDER);
         } else {
             icon = mViewCache.getView(R.layout.folder_application, getContext(), null);
-            ((BubbleTextView) icon).applyFromWorkspaceItem((WorkspaceItemInfo) item);
+            BubbleTextView btv = (BubbleTextView) icon;
+            btv.setIsInAllAppsFolder(AxFolderExt.isAllAppsFolder(mFolder.mInfo));
+            btv.applyFromWorkspaceItem((WorkspaceItemInfo) item);
         }
 
         icon.setOnClickListener(mFolder.mActivityContext.getItemOnClickListener());
