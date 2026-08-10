@@ -482,7 +482,7 @@ open class LauncherAppWidgetHostView(context: Context) :
         }
         RoundedCornerEnforcement.computeRoundedRectangle(this, background, enforcedRectangle)
         setOutlineProvider(cornerRadiusEnforcementOutline)
-        setClipToOutline(!workspaceWidgetPrefs.shouldAllowWidgetOverlap(context))
+        setClipToOutline(true)
         isCornerRadiusEnforced = true
         invalidateOutline()
     }
