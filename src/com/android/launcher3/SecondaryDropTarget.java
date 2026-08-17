@@ -77,6 +77,14 @@ public class SecondaryDropTarget extends ButtonDropTarget {
     }
 
     @Override
+    public void onDragStart(DropTarget.DragObject dragObject, DragOptions options) {
+        super.onDragStart(dragObject, options);
+        if (!dragObject.multiDragInfo.isEmpty()) {
+            mActive = false;
+        }
+    }
+
+    @Override
     public int getSupportedAccessibilityAction(ItemInfo info, View view) {
         return supportsDrop(info) ? UNINSTALL : INVALID;
     }
@@ -122,6 +130,24 @@ public class SecondaryDropTarget extends ButtonDropTarget {
 
     @Override
     public void completeDrop(final DragObject d) {
+        if (!d.multiDragInfo.isEmpty()) {
+            ComponentName target = null;
+            for (ItemInfo item : d.multiDragInfo) {
+                ComponentName itemTarget = performDropAction(item);
+                if (target == null) {
+                    target = itemTarget;
+                }
+            }
+            if (d.dragSource instanceof DeferredOnComplete deferred) {
+                if (target != null) {
+                    deferred.mPackageName = target.getPackageName();
+                    mLauncher.addEventCallback(EVENT_RESUMED, deferred::onLauncherResume);
+                } else {
+                    deferred.sendFailure();
+                }
+            }
+            return;
+        }
         ComponentName target = performDropAction(d.dragInfo);
         if (d.dragSource instanceof DeferredOnComplete deferred) {
             if (target != null) {

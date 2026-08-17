@@ -323,6 +323,7 @@ public class DragController implements DragDriver.EventListener, TouchController
 
         mDragObject = new DropTarget.DragObject(mActivity.asContext().getApplicationContext());
         mDragObject.originalView = originalView;
+        onDragObjectInitialized(dragInfo);
 
         mIsInPreDrag = mOptions.preDragCondition != null
                 && !mOptions.preDragCondition.shouldStartDrag(0);
@@ -339,6 +340,7 @@ public class DragController implements DragDriver.EventListener, TouchController
             dragView.setItemInfo(dragInfo);
         }
         mDragObject.dragComplete = false;
+        onDragViewCreated(dragView);
 
         mDragObject.xOffset = mMotionDown.x - (dragLayerX + dragRegionLeft);
         mDragObject.yOffset = mMotionDown.y - (dragLayerY + dragRegionTop);
@@ -376,6 +378,10 @@ public class DragController implements DragDriver.EventListener, TouchController
         onDragViewInitialized();
         return dragView;
     }
+
+    protected void onDragObjectInitialized(ItemInfo dragInfo) { }
+
+    protected void onDragViewCreated(DragView dragView) { }
 
     protected Consumer<MotionEvent> getSecondaryEventConsumer() {
         return ev -> {};

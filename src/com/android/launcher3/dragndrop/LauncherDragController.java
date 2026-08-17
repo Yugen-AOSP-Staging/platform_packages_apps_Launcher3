@@ -98,6 +98,58 @@ public class LauncherDragController extends DragController {
     }
 
     @Override
+    protected void onDragObjectInitialized(ItemInfo dragInfo) {
+        if (mLauncher.isInState(EDIT_MODE)
+                && mLauncher.getMultiSelectController().isSelected(dragInfo)) {
+            mDragObject.multiDragInfo.addAll(
+                    mLauncher.getMultiSelectController().getSelectedItems());
+            if (!mDragObject.multiDragInfo.contains(dragInfo)) {
+                mDragObject.multiDragInfo.add(dragInfo);
+            }
+            for (ItemInfo info : mDragObject.multiDragInfo) {
+                View targetView = mLauncher.getWorkspace().getFirstMatch(
+                        com.android.launcher3.util.ItemInfoMatcher.ofItemIds(
+                                com.android.launcher3.util.IntSet.wrap(info.id)));
+                if (targetView != null) {
+                    targetView.setVisibility(View.INVISIBLE);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void onDragViewCreated(DragView dragView) {
+        if (!mDragObject.multiDragInfo.isEmpty()) {
+            android.widget.TextView badge = new android.widget.TextView(mLauncher);
+            badge.setBackgroundResource(R.drawable.bg_widgets_full_sheet);
+            badge.setTextColor(android.graphics.Color.WHITE);
+            badge.setText(String.valueOf(mDragObject.multiDragInfo.size()));
+            badge.setGravity(android.view.Gravity.CENTER);
+            badge.setElevation(dragView.getElevation() + 1);
+            int size = mLauncher.getResources().getDimensionPixelSize(R.dimen.drag_view_badge_size);
+            android.widget.FrameLayout.LayoutParams lp =
+                    new android.widget.FrameLayout.LayoutParams(size, size);
+            lp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.END;
+            dragView.addView(badge, lp);
+        }
+    }
+
+    @Override
+    protected void callOnDragEnd() {
+        super.callOnDragEnd();
+        if (mDragObject != null && !mDragObject.multiDragInfo.isEmpty()) {
+            for (ItemInfo info : mDragObject.multiDragInfo) {
+                View targetView = mLauncher.getWorkspace().getFirstMatch(
+                        com.android.launcher3.util.ItemInfoMatcher.ofItemIds(
+                                com.android.launcher3.util.IntSet.wrap(info.id)));
+                if (targetView != null) {
+                    targetView.setVisibility(View.VISIBLE);
+                }
+            }
+        }
+    }
+
+    @Override
     protected void onDragViewInitialized() {
         mLauncher.getDragLayer().performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
         if (!isItemPinnable() || (!mIsInPreDrag && !mLauncher.isTouchInProgress()

@@ -189,6 +189,8 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     // TODO(b/465247812): Remove this and overridden functions in favor of Kotlin interface
     //  delegation, upon file conversion to Kotlin.
     private final CustomEventsTouchHandler mCustomEventsTouchHandler;
+    private final Rect mTempIconBounds = new Rect();
+    private com.android.launcher3.graphics.SelectionIndicatorRenderer mSelectionRenderer;
 
     private boolean mLayoutHorizontal;
     private final boolean mIsRtl;
@@ -966,6 +968,33 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         super.onDraw(canvas);
         drawDotIfNecessary(canvas);
         drawRunningAppIndicatorIfNecessary(canvas);
+        drawSelectionIndicatorIfNecessary(canvas);
+    }
+
+    /**
+     * Helper method to render selection indicator.
+     */
+    public void drawSelectionIndicatorIfNecessary(Canvas canvas) {
+        if (mActivity instanceof Launcher launcher && launcher.isInState(LauncherState.EDIT_MODE)) {
+            Object tag = getTag();
+            if (tag instanceof ItemInfo info) {
+                if (info.container != com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP &&
+                    info.container != com.android.launcher3.LauncherSettings.Favorites.CONTAINER_HOTSEAT) {
+                    return;
+                }
+                if (mSelectionRenderer == null) {
+                    mSelectionRenderer = new com.android.launcher3.graphics.SelectionIndicatorRenderer(getContext());
+                }
+                boolean isSelected = launcher.getMultiSelectController().isSelected(info);
+                getIconBounds(mTempIconBounds);
+
+                final int scrollX = getScrollX();
+                final int scrollY = getScrollY();
+                canvas.translate(scrollX, scrollY);
+                mSelectionRenderer.draw(canvas, mTempIconBounds, isSelected, mDeviceProfile.getWorkspaceProfile().getIconSizePx());
+                canvas.translate(-scrollX, -scrollY);
+            }
+        }
     }
 
     protected void drawSelectedBackgroundIfNecessary(Canvas canvas) {

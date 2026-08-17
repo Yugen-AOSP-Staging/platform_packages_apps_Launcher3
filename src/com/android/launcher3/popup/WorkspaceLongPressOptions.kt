@@ -158,18 +158,16 @@ object WorkspaceLongPressOptions {
     }
 
     private fun MutableList<PopupData>.addEditHomeScreenOption() {
-        if (FeatureFlags.MULTI_SELECT_EDIT_MODE.get()) {
-            add(
-                PopupData(
-                    R.drawable.enter_home_gardening_icon,
-                    R.string.edit_home_screen,
-                    SYSTEM_SHORTCUT,
-                    LAUNCHER_SETTINGS_BUTTON_TAP_OR_LONGPRESS,
-                ) { ac, _, _ ->
-                    (ac as? Launcher)?.stateManager?.goToState(LauncherState.EDIT_MODE)
-                }
-            )
-        }
+        add(
+            PopupData(
+                R.drawable.enter_home_gardening_icon,
+                R.string.edit_home_screen,
+                SYSTEM_SHORTCUT,
+                LAUNCHER_SETTINGS_BUTTON_TAP_OR_LONGPRESS,
+            ) { ac, _, _ ->
+                (ac as? Launcher)?.stateManager?.goToState(LauncherState.EDIT_MODE)
+            }
+        )
     }
 
     private fun MutableList<PopupData>.addFolderCreationOption() {
