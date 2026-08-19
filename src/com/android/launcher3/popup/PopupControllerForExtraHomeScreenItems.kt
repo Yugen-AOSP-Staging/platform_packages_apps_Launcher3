@@ -19,7 +19,9 @@ package com.android.launcher3.popup
 import android.os.Trace
 import android.view.View
 import com.android.launcher3.AppWidgetResizeFrame
+import com.android.launcher3.Launcher
 import com.android.launcher3.dragndrop.DragController
+import com.android.launcher3.folder.FolderIcon
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.widget.LauncherAppWidgetHostView
@@ -63,10 +65,16 @@ class PopupControllerForExtraHomeScreenItems(
         itemInfo: ItemInfo,
         view: View,
     ) {
-        val cellLayout = activityContext.getCellLayout(itemInfo.container, itemInfo.screenId)
+        val cellLayout =
+            Launcher.getLauncher(view.context).workspace.getParentCellLayoutForView(view)
+                ?: return
         val resizeStrategy = DefaultPopupResizeStrategy()
         if (resizeStrategy.shouldShowResizeFrame(itemInfo, view, cellLayout)) {
-            AppWidgetResizeFrame.showForWidget(view as LauncherAppWidgetHostView?, cellLayout)
+            when (view) {
+                is FolderIcon -> AppWidgetResizeFrame.showForFolder(view, cellLayout)
+
+                is LauncherAppWidgetHostView -> AppWidgetResizeFrame.showForWidget(view, cellLayout)
+            }
         }
     }
 }
