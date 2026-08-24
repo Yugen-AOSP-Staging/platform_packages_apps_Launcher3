@@ -40,7 +40,10 @@ import android.appwidget.AppWidgetHostView;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Insets;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -59,6 +62,7 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewDebug;
+import android.view.ViewOutlineProvider;
 import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -66,6 +70,8 @@ import android.view.animation.AnimationUtils;
 import android.view.inputmethod.EditorInfo;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import com.android.axion.blur.AxBlurColors;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
@@ -89,6 +95,7 @@ import com.android.launcher3.Utilities;
 import com.android.launcher3.accessibility.AccessibleDragListenerAdapter;
 import com.android.launcher3.accessibility.FolderAccessibilityHelper;
 import com.android.launcher3.anim.KeyboardInsetAnimationCallback;
+import com.android.launcher3.anim.RevealOutlineAnimation;
 import com.android.launcher3.compat.AccessibilityManagerCompat;
 import com.android.launcher3.composelib.components.Direction;
 import com.android.launcher3.dagger.LauncherComponentProvider;
@@ -98,6 +105,7 @@ import com.android.launcher3.dragndrop.ResizeParams;
 import com.android.launcher3.dragndrop.SystemDragItemInfo;
 import com.android.launcher3.dragndrop.SystemDragItemInfo.ItemInfoPayload;
 import com.android.launcher3.dragndrop.SystemDragItemInfo.Payload;
+import com.android.launcher3.graphics.AxBackdropBlurSurface;
 import com.android.launcher3.graphics.PathWrapper;
 import com.android.launcher3.graphics.ShapeDelegate;
 import com.android.launcher3.graphics.ThemeManager;
@@ -291,6 +299,12 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     private CustomEventsTouchHandler mCustomEventsTouchHandler;
 
+    private final AxBackdropBlurSurface mBlurSurface;
+    private final Paint mBlurSurfaceFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF mBlurBounds = new RectF();
+    private final Rect mBlurTempRect = new Rect();
+    private float mBlurCornerRadius;
+
     /**
      * Used to inflate the Workspace from XML.
      *
@@ -329,6 +343,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 mActivityContext.getActivityComponent().getBlurBackgroundHelper();
 
         mBackground.setColor(getBackgroundColor());
+        mBlurSurface = new AxBackdropBlurSurface(this, mActivityContext);
     }
 
     @Override
@@ -1083,6 +1098,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mBlurBackgroundHelper.folderCloseComplete();
 
         if (mFolderIcon != null) {
+            mFolderIcon.invalidate();
             mFolderIcon.setVisibility(View.VISIBLE);
             mFolderIcon.setIconVisible(true);
             mFolderIcon.mFolderName.getFloatingViewTextAlpha().setValue(1f);
@@ -1101,6 +1117,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         }
 
         // TODO: Clear all active animations.
+        mBlurSurface.release();
         BaseDragLayer parent = (BaseDragLayer) getParent();
         if (parent != null) {
             parent.removeView(this);
@@ -2012,13 +2029,24 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
+        boolean drewBlur = false;
+        if (mBlurSurface.isActive() && getWidth() > 0 && getHeight() > 0) {
+            if (computeBlurGeometry(mBackground.getCornerRadius())) {
+                drewBlur = mBlurSurface.drawRect(canvas,
+                        (int) mBlurBounds.left,
+                        (int) mBlurBounds.top,
+                        (int) mBlurBounds.right,
+                        (int) mBlurBounds.bottom,
+                        mBlurCornerRadius);
+            }
+        }
         if (mClipPath != null) {
             // clipPath is non-null while clip reveal animation is playing
             int count = canvas.save();
             canvas.clipPath(mClipPath.getPath());
 
             mBlurBackgroundHelper.drawFolderBlur(canvas, mClipPath, this);
-            mBackground.draw(canvas);
+            drawFolderBackground(canvas, drewBlur);
 
             if (!mIsAnimatingClosed) {
                 // If animating open, clip the content to the clip path to keep in bounds.
@@ -2031,10 +2059,57 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             }
         } else {
             mBlurBackgroundHelper.drawFolderBlur(canvas, null, this);
-            mBackground.draw(canvas);
+            drawFolderBackground(canvas, drewBlur);
 
             super.dispatchDraw(canvas);
         }
+    }
+
+    private void drawFolderBackground(Canvas canvas, boolean drewBlur) {
+        if (!drewBlur) {
+            mBackground.draw(canvas);
+            return;
+        }
+        mBlurSurfaceFillPaint.setColor(AxBlurColors.surfaceEffect0(getContext()));
+        canvas.drawRoundRect(
+                mBlurBounds, mBlurCornerRadius, mBlurCornerRadius, mBlurSurfaceFillPaint);
+    }
+
+    private boolean computeBlurGeometry(float fallbackCornerRadius) {
+        ViewOutlineProvider provider = getOutlineProvider();
+        if (provider instanceof RevealOutlineAnimation) {
+            RevealOutlineAnimation reveal = (RevealOutlineAnimation) provider;
+            reveal.getOutline(mBlurTempRect);
+            mBlurBounds.set(mBlurTempRect);
+            mBlurCornerRadius = reveal.getRadius();
+            return true;
+        }
+        if (mClipPath != null) {
+            mClipPath.estimateBoundsFromPath();
+            mBlurBounds.set(mClipPath.bounds);
+            float minDim = Math.min(mBlurBounds.width(), mBlurBounds.height());
+            float fullMin = Math.min(getWidth(), getHeight());
+            float iconRadius = mFolderIcon != null
+                    ? mFolderIcon.mBackground.getScaledRadius() : 0f;
+            float iconMin = iconRadius * 2f;
+            ShapeDelegate shape =
+                    ThemeManager.INSTANCE.get(getContext()).getFolderShape();
+            float shapeRatio = shape instanceof ShapeDelegate.RoundedSquare
+                    ? ((ShapeDelegate.RoundedSquare) shape).getRadiusRatio() : 1f;
+            float collapsedRadius = iconRadius * shapeRatio;
+            float progress = fullMin - iconMin > 1f
+                    ? (fullMin - minDim) / (fullMin - iconMin) : 0f;
+            progress = Math.max(0f, Math.min(1f, progress));
+            mBlurCornerRadius = fallbackCornerRadius
+                    + (collapsedRadius - fallbackCornerRadius) * progress;
+            return true;
+        }
+        if (mCurrentAnimator != null && mCurrentAnimator.isRunning()) {
+            return false;
+        }
+        mBlurBounds.set(0, 0, getWidth(), getHeight());
+        mBlurCornerRadius = fallbackCornerRadius;
+        return true;
     }
 
     public FolderPagedView getContent() {

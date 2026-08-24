@@ -33,6 +33,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
@@ -56,6 +57,7 @@ import com.android.launcher3.CheckLongPressHelper;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DropTarget.DragObject;
 import com.android.launcher3.Flags;
+import com.android.axion.blur.AxBlurColors;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.OnAlarmListener;
@@ -72,6 +74,7 @@ import com.android.launcher3.dragndrop.DragLayer;
 import com.android.launcher3.dragndrop.DragView;
 import com.android.launcher3.dragndrop.DraggableView;
 import com.android.launcher3.dragndrop.SystemDragItemInfo;
+import com.android.launcher3.graphics.AxBackdropBlurSurface;
 import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtils;
 import com.android.launcher3.icons.DotRenderer;
@@ -131,6 +134,17 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     @Thunk BubbleTextView mFolderName;
 
     PreviewBackground mBackground = new PreviewBackground(getContext());
+
+    private AxBackdropBlurSurface mBlurSurface;
+
+    private final Path mBlurPath = new Path();
+
+    private AxBackdropBlurSurface getBlurSurface() {
+        if (mBlurSurface == null) {
+            mBlurSurface = new AxBackdropBlurSurface(this, mActivity);
+        }
+        return mBlurSurface;
+    }
     private boolean mBackgroundIsVisible = true;
 
     FolderGridOrganizer mPreviewVerifier;
@@ -613,6 +627,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     @Override
     public void setIconVisible(boolean visible) {
         mBackgroundIsVisible = visible;
+        if (!visible && mBlurSurface != null) {
+            mBlurSurface.release();
+        }
         invalidate();
     }
 
@@ -630,6 +647,15 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
+        boolean drewBlur = false;
+        boolean canBlur = !mBackground.drawingDelegated() && mBackgroundIsVisible;
+        if (canBlur && getLayerType() != View.LAYER_TYPE_HARDWARE) {
+            mBackground.getDrawnShapePath(mBlurPath);
+            drewBlur = getBlurSurface().drawPath(canvas, mBlurPath,
+                    mBackground.getScaledRadius());
+        } else if (canBlur) {
+            postInvalidateOnAnimation();
+        }
         // Draw selection highlight before super.dispatchDraw() so that it appears behind the title
         // text.
         if (isSelected()) {
@@ -642,7 +668,12 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         mPreviewItemManager.recomputePreviewDrawingParams();
 
         if (!mBackground.drawingDelegated()) {
-            mBackground.drawBackground(canvas);
+            if (drewBlur) {
+                mBackground.drawBackground(canvas,
+                        AxBlurColors.surfaceEffect0(getContext()));
+            } else {
+                mBackground.drawBackground(canvas);
+            }
         }
 
         if (mCurrentPreviewItems.isEmpty() && !mAnimating) return;

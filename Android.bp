@@ -350,6 +350,7 @@ android_library {
     static_libs: [
         "dynamiccolors",
         "LauncherPluginLib",
+        "ax_blur",
         "ax_preferences",
         "ax_utils",
         "ax_icon_loader",
