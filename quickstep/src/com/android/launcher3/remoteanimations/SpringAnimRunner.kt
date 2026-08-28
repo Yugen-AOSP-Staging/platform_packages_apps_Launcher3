@@ -15,6 +15,7 @@
  */
 package com.android.launcher3.remoteanimations
 
+import android.content.Context
 import android.graphics.Matrix
 import android.graphics.Point
 import android.graphics.Rect
@@ -23,6 +24,7 @@ import android.view.RemoteAnimationTarget
 import com.android.app.animation.Interpolators
 import com.android.launcher3.Utilities
 import com.android.launcher3.views.ActivityContext
+import com.android.quickstep.util.AxAnimationEngine
 import com.android.quickstep.util.RectFSpringAnim.OnUpdateListener
 import com.android.quickstep.util.SurfaceTransaction
 import com.android.quickstep.util.SurfaceTransactionApplier
@@ -43,15 +45,40 @@ constructor(
     private val appTargets: Array<RemoteAnimationTarget>?,
     targetRect: RectF,
     closingWindowStartRect: RectF,
-    activityContext: ActivityContext,
+    private val activityContext: ActivityContext,
     private val startRadius: Float,
     private val alphaEndProgress: Float = ALPHA_END_PROGRESS,
+    private val useAxAnimation: Boolean = false,
 ) : OnUpdateListener {
+
+    constructor(
+        appTargets: Array<RemoteAnimationTarget>?,
+        targetRect: RectF,
+        closingWindowStartRect: RectF,
+        activityContext: ActivityContext,
+        startRadius: Float,
+        useAxAnimation: Boolean,
+    ) : this(
+        appTargets,
+        targetRect,
+        closingWindowStartRect,
+        activityContext,
+        startRadius,
+        ALPHA_END_PROGRESS,
+        useAxAnimation,
+    )
 
     private val matrix = Matrix()
     private val tmpPos = Point()
     private val currentAnimTargetRectF = RectF()
-    private val endRadius = targetRect.width().coerceAtLeast(1f) / 2f
+    private val endRadius =
+        if (useAxAnimation) {
+            AxAnimationEngine.getAppOpenStartRadius(
+                (activityContext as Context).resources.displayMetrics.density
+            )
+        } else {
+            targetRect.width().coerceAtLeast(1f) / 2f
+        }
     private val surfaceApplier = SurfaceTransactionApplier(activityContext.dragLayer)
     private val windowStartBounds = RectF(closingWindowStartRect)
     private val windowOriginalBounds =
@@ -86,8 +113,14 @@ constructor(
         windowCornerRadius = radius
     }
 
-    fun getCornerRadius(progress: Float): Float =
-        Utilities.mapRange(progress, startRadius, endRadius)
+    fun getCornerRadius(progress: Float): Float {
+        if (useAxAnimation) {
+            val cornerProgress =
+                AxAnimationEngine.APP_OPEN_CORNER_RADIUS_INTERPOLATOR.getInterpolation(progress)
+            return AxAnimationEngine.getAppOpenCornerRadius(startRadius, endRadius, cornerProgress)
+        }
+        return Utilities.mapRange(progress, startRadius, endRadius)
+    }
 
     override fun onUpdate(currentRectF: RectF, progress: Float) {
         appTargets ?: return
@@ -137,7 +170,10 @@ constructor(
                     .setMatrix(matrix)
                     .setWindowCrop(tmpRect)
                     .setAlpha(getWindowAlpha(progress))
-                    .setCornerRadius(windowCornerRadius ?: (getCornerRadius(progress) / scale))
+                    .setCornerRadius(
+                        windowCornerRadius
+                            ?: (getCornerRadius(progress) / scale.coerceAtLeast(0.0001f))
+                    )
             } else if (target.mode == RemoteAnimationTarget.MODE_OPENING) {
                 matrix.setTranslate(tmpPos.x.toFloat(), tmpPos.y.toFloat())
                 builder.setMatrix(matrix).setAlpha(1f)
@@ -147,8 +183,11 @@ constructor(
     }
 
     /** Alpha interpolates between [1, 0] between progress values [start, end] */
-    private fun getWindowAlpha(progress: Float): Float =
-        when {
+    private fun getWindowAlpha(progress: Float): Float {
+        if (useAxAnimation) {
+            return AxAnimationEngine.getHomeGestureWindowAlpha(progress)
+        }
+        return when {
             progress <= ALPHA_START_PROGRESS -> 1f
             progress >= alphaEndProgress -> 0f
             else ->
@@ -161,6 +200,7 @@ constructor(
                     Interpolators.ACCELERATE_1_5,
                 )
         }
+    }
 
     companion object {
         private const val ALPHA_START_PROGRESS = 0f

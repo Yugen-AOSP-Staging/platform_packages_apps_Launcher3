@@ -162,6 +162,10 @@ import com.android.quickstep.SystemUiProxy;
 import com.android.quickstep.TaskViewUtils;
 import com.android.quickstep.util.AlreadyStartedBackAnimState;
 import com.android.quickstep.util.AnimatorBackState;
+import com.android.quickstep.util.AxAnimationEngine;
+import com.android.quickstep.util.AxScalingWorkspaceRevealAnim;
+import com.android.quickstep.util.AxSpringAnimPlayer;
+import com.android.quickstep.util.AxWallpaperZoom;
 import com.android.quickstep.util.BackAnimState;
 import com.android.quickstep.util.CrossDisplayMoveTransition;
 import com.android.quickstep.util.MultiValueUpdateListener;
@@ -1793,6 +1797,14 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
     protected RectFSpringAnim getClosingWindowAnimators(AnimatorSet animation,
             RemoteAnimationTarget[] targets, View launcherView, PointF velocityPxPerS,
             RectF closingWindowStartRectF, float startWindowCornerRadius) {
+        return getClosingWindowAnimators(animation, targets, launcherView, velocityPxPerS,
+                closingWindowStartRectF, startWindowCornerRadius, false);
+    }
+
+    protected RectFSpringAnim getClosingWindowAnimators(AnimatorSet animation,
+            RemoteAnimationTarget[] targets, View launcherView, PointF velocityPxPerS,
+            RectF closingWindowStartRectF, float startWindowCornerRadius,
+            boolean useAxAnimation) {
         FloatingIconView floatingIconView = null;
         FloatingWidgetView floatingWidget = null;
         RectF targetRect = new RectF();
@@ -1828,12 +1840,17 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             targetRect.set(getDefaultWindowTargetRect());
         }
 
-        RectFSpringAnim anim = new RectFSpringAnim(floatingWidget != null
-                && Flags.widgetReturnAnimationMinorFixes()
-                ? new WidgetSpringConfig(
-                        mLauncher, mDeviceProfile, closingWindowStartRectF, targetRect)
-                : new DefaultSpringConfig(
-                        mLauncher, mDeviceProfile, closingWindowStartRectF, targetRect));
+        boolean useTaskbarHotseatParams = mDeviceProfile.isTaskbarPresent && isInHotseat;
+        RectFSpringAnim anim = useAxAnimation
+                ? AxSpringAnimPlayer.createHomeGestureAnim(
+                        mLauncher, mDeviceProfile, closingWindowStartRectF, targetRect,
+                        useTaskbarHotseatParams)
+                : new RectFSpringAnim(floatingWidget != null
+                        && Flags.widgetReturnAnimationMinorFixes()
+                        ? new WidgetSpringConfig(
+                                mLauncher, mDeviceProfile, closingWindowStartRectF, targetRect)
+                        : new DefaultSpringConfig(
+                                mLauncher, mDeviceProfile, closingWindowStartRectF, targetRect));
 
         // Hook up floating views to the closing window animators.
         // note the coordinate of closingWindowStartRect is based on launcher
@@ -1848,16 +1865,28 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             final float windowAlphaThreshold = 1f - SHAPE_PROGRESS_DURATION;
 
             RectFSpringAnim.OnUpdateListener runner = new SpringAnimRunner(targets, targetRect,
-                    closingWindowStartRectF, mLauncher, startWindowCornerRadius) {
+                    closingWindowStartRectF, mLauncher, startWindowCornerRadius,
+                    useAxAnimation) {
                 @Override
                 public void onUpdate(RectF currentRectF, float progress) {
-                    // We want the icon alpha to be 1 once this threshold is met, so that it can be
-                    // seen morphing into the icon shape. But before the threshold, we want to limit
-                    // the alpha to reduce the blur effect behind the window.
-                    float iconAlpha =
-                            Interpolators.clampToProgress(progress, 0f, windowAlphaThreshold);
-                    finalFloatingIconView.update(iconAlpha, currentRectF, progress,
-                            windowAlphaThreshold, getCornerRadius(progress), false);
+                    if (useAxAnimation) {
+                        float iconAlpha = AxAnimationEngine.getHomeGestureIconAlpha(progress);
+                        AxQuickstepTransitionManagerExt.updateHomeGestureFloatingIcon(
+                                finalFloatingIconView,
+                                iconAlpha,
+                                currentRectF,
+                                progress,
+                                windowAlphaThreshold,
+                                getCornerRadius(progress));
+                    } else {
+                        // We want the icon alpha to be 1 once this threshold is met, so that it can be
+                        // seen morphing into the icon shape. But before the threshold, we want to limit
+                        // the alpha to reduce the blur effect behind the window.
+                        float iconAlpha =
+                                Interpolators.clampToProgress(progress, 0f, windowAlphaThreshold);
+                        finalFloatingIconView.update(iconAlpha, currentRectF, progress,
+                                windowAlphaThreshold, getCornerRadius(progress), false);
+                    }
 
                     super.onUpdate(currentRectF, progress);
                 }
@@ -1881,7 +1910,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
 
             anim.addOnUpdateListener(
                     new SpringAnimRunner(targets, targetRect, closingWindowStartRectF, mLauncher,
-                            startWindowCornerRadius, alphaEndProgress) {
+                            startWindowCornerRadius, alphaEndProgress, useAxAnimation) {
                         private float mWidgetAlphaLowerBound = 1f;
                         private boolean mThresholdCaptured = false;
 
@@ -1924,7 +1953,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             anim.addOnUpdateListener(new SpringAnimRunner(
                     targets, targetRect, closingWindowStartRectF,
                     mLauncher,
-                    startWindowCornerRadius));
+                    startWindowCornerRadius, useAxAnimation));
         }
 
         // Use a fixed velocity to start the animation.
@@ -2121,6 +2150,8 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                 || mLauncher.getWorkspace().isOverlayShown()
                 || shouldPlayFallbackClosingAnimation(appTargets);
 
+        boolean useAxAnimation = mAxTransitionDelegate.useAppCloseAnimation(launcherView, appTargets);
+
         boolean playWorkspaceReveal = true;
         boolean skipAllAppsScale = false;
         boolean hadFallbackAnimation = false;
@@ -2139,7 +2170,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
         } else if (!playFallBackAnimation) {
             rectFSpringAnim = getClosingWindowAnimators(
                     anim, appTargets, launcherView, new PointF(), startRect,
-                    startWindowCornerRadius);
+                    startWindowCornerRadius, useAxAnimation);
             if (mLauncher.isInState(LauncherState.ALL_APPS)) {
                 // Skip scaling all apps, otherwise FloatingIconView will get wrong
                 // layout bounds.
@@ -2148,12 +2179,25 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                 if (mLauncher.getStateManager().isInTransition()) {
                     replacedCurrentAnimation = true;
                 }
-                anim.play(
-                        new ScalingWorkspaceRevealAnim(mLauncher, rectFSpringAnim,
-                                rectFSpringAnim.getTargetRect(), true /* startImmenint */,
-                                true /* forceScalingAnimation */,
-                                !fromPredictiveBack /* playAlphaReveal */,
-                                true /* playBlur */).getAnimators());
+                if (useAxAnimation) {
+                    anim.play(
+                            new AxScalingWorkspaceRevealAnim(mLauncher, rectFSpringAnim,
+                                    rectFSpringAnim.getTargetRect(),
+                                    launcherView).getAnimators());
+                    anim.addListener(new AnimatorListenerAdapter() {
+                        @Override
+                        public void onAnimationStart(Animator animation) {
+                            AxWallpaperZoom.startHomeGesture(mSystemUiProxy);
+                        }
+                    });
+                } else {
+                    anim.play(
+                            new ScalingWorkspaceRevealAnim(mLauncher, rectFSpringAnim,
+                                    rectFSpringAnim.getTargetRect(), true /* startImmenint */,
+                                    true /* forceScalingAnimation */,
+                                    !fromPredictiveBack /* playAlphaReveal */,
+                                    true /* playBlur */).getAnimators());
+                }
                 // We play StaggeredWorkspaceAnim as a part of the closing window animation.
                 playWorkspaceReveal = false;
             }
