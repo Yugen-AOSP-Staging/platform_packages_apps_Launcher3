@@ -80,6 +80,7 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
         object : StateListener<T> {
             override fun onStateTransitionStart(toState: T) {
                 springAnimation?.cancel()
+                recentsView.onTaskDismissDragEnded(false)
                 clearState()
             }
         }
@@ -239,6 +240,11 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
                     taskBeingDragged,
                     currentDisplacement,
                 )
+                recentsView.onTaskDismissDragUpdated(
+                    taskBeingDragged,
+                    currentDisplacement,
+                    dismissLength.toFloat(),
+                )
                 if (taskBeingDragged.isRunningTask && recentsView.enableDrawingLiveTile) {
                     recentsView.runActionOnRemoteHandles { remoteTargetHandle ->
                         remoteTargetHandle.taskViewSimulator.taskSecondaryTranslation.value =
@@ -278,6 +284,11 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
             } * verticalFactor
         val dismissFraction = displacement / (dismissLength * verticalFactor).toFloat()
         taskDragDisplacementValue?.input = totalDisplacement
+        recentsView.onTaskDismissDragUpdated(
+            taskBeingDragged,
+            totalDisplacement,
+            dismissLength.toFloat(),
+        )
         RECENTS_SCALE_PROPERTY.setValue(recentsView, getRecentsScale(dismissFraction))
         playDismissThresholdHaptic(displacement)
         return true
@@ -322,6 +333,7 @@ class TaskViewDismissTouchController<CONTAINER, T : BaseState<T>>(
                 (isBeyondDismissThreshold && !isFlingingTowardsRestState)
         val dismissThreshold = (DISMISS_THRESHOLD_FRACTION * dismissLength * verticalFactor).toInt()
         val finalPosition = if (isDismissing) (dismissLength * verticalFactor).toFloat() else 0f
+        recentsView.onTaskDismissDragEnded(isDismissing)
         springAnimation =
             recentsView.runTaskDismissSettlingSpringAnimation(
                 taskBeingDragged,

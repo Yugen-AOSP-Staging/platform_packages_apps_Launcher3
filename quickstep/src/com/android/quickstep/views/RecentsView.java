@@ -27,6 +27,7 @@ import static com.android.app.animation.Interpolators.ACCELERATE_0_75;
 import static com.android.app.animation.Interpolators.ACCELERATE_DECELERATE;
 import static com.android.app.animation.Interpolators.DECELERATE_2;
 import static com.android.app.animation.Interpolators.EMPHASIZED_DECELERATE;
+import static com.android.app.animation.Interpolators.FAST_OUT_SLOW_IN;
 import static com.android.app.animation.Interpolators.LINEAR;
 import static com.android.app.animation.Interpolators.clampToProgress;
 import static com.android.internal.jank.Cuj.CUJ_LAUNCHER_RECENTS_TO_HOME;
@@ -578,6 +579,9 @@ public abstract class RecentsView<
     private long mScrollLastHapticTimestamp;
 
     protected Map<TaskView, Integer> mTaskViewsDismissPrimaryTranslations = new HashMap<>();
+    @Nullable
+    private TaskView mPendingDismissIconFadeInTask;
+    private boolean mDismissIconFadeInCheckPosted;
 
     /**
      * TODO: Call reloadIdNeeded in onTaskStackChanged.
@@ -1104,6 +1108,8 @@ public abstract class RecentsView<
 
     @Override
     protected void onDetachedFromWindow() {
+        mPendingDismissIconFadeInTask = null;
+        mDismissIconFadeInCheckPosted = false;
         super.onDetachedFromWindow();
 
         updateTaskStackListenerState();
@@ -2581,6 +2587,8 @@ public abstract class RecentsView<
             ? extends StatefulContainer<STATE_TYPE>> getStateManager();
 
     public void reset() {
+        mPendingDismissIconFadeInTask = null;
+        mDismissIconFadeInCheckPosted = false;
         Log.d(TAG, "reset - mEnableDrawingLiveTile: " + mEnableDrawingLiveTile
                 + ", mRecentsAnimationController: " + mRecentsAnimationController);
         setCurrentTask(-1);
@@ -3070,6 +3078,9 @@ public abstract class RecentsView<
      * Updates icon visibility when going in or out of overview.
      */
     public void setTaskIconVisible(boolean isVisible) {
+        if (!isVisible) {
+            mPendingDismissIconFadeInTask = null;
+        }
         if (mTaskIconVisible != isVisible) {
             mTaskIconVisible = isVisible;
             for (TaskView taskView : getTaskViews()) {
@@ -3098,6 +3109,33 @@ public abstract class RecentsView<
         for (TaskView taskView : getTaskViews()) {
             taskView.startIconFadeInOnGestureComplete();
         }
+    }
+
+    private void startDismissIconFadeInWhenSettled(TaskView taskView) {
+        mPendingDismissIconFadeInTask = taskView;
+        schedulePendingDismissIconFadeIn();
+    }
+
+    private void schedulePendingDismissIconFadeIn() {
+        if (mDismissIconFadeInCheckPosted) {
+            return;
+        }
+        mDismissIconFadeInCheckPosted = true;
+        postOnAnimation(() -> {
+            mDismissIconFadeInCheckPosted = false;
+            TaskView taskView = mPendingDismissIconFadeInTask;
+            if (taskView == null) {
+                return;
+            }
+            if (isHandlingTouch() || isPageInTransition() || !mScroller.isFinished()) {
+                schedulePendingDismissIconFadeIn();
+                return;
+            }
+            mPendingDismissIconFadeInTask = null;
+            if (indexOfChild(taskView) != INVALID_PAGE) {
+                taskView.getDismissIconFadeInAnimator().start();
+            }
+        });
     }
 
     /**
@@ -3426,6 +3464,12 @@ public abstract class RecentsView<
         mIgnoreResetTaskId = taskId;
     }
 
+    public void clearIgnoreResetTask(int taskId) {
+        if (mIgnoreResetTaskId == taskId) {
+            mIgnoreResetTaskId = -1;
+        }
+    }
+
     /**
      * Places an {@link FloatingTaskView} on top of the thumbnail for {@link #mSplitHiddenTaskView}
      * and then animates it into the split position that was desired
@@ -3520,6 +3564,19 @@ public abstract class RecentsView<
     }
 
     boolean needsTaskDismissReflowUpdates() {
+        return false;
+    }
+
+    public void onTaskDismissDragUpdated(
+            @Nullable TaskView taskView, float displacement, float dismissLength) {
+        if (taskView != null) {
+            taskView.updateDismissAlpha(displacement, dismissLength);
+        }
+    }
+
+    public void onTaskDismissDragEnded(boolean isDismissing) { }
+
+    boolean shouldUseTaskDismissScrollReflow() {
         return false;
     }
 

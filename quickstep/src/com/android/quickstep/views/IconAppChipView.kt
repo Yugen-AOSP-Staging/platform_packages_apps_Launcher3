@@ -132,6 +132,7 @@ constructor(
     var flexSplitAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.FlexSplit)
     var settledProgressAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.SettledProgress)
     private var axStackAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.AxStack)
+    private var dismissAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.Dismiss)
 
     private val viewTranslationX: MultiPropertyFactory<View> =
         MultiPropertyFactory(this, VIEW_TRANSLATE_X, INDEX_COUNT_TRANSLATION, SUM_AGGREGATOR)
@@ -415,6 +416,10 @@ constructor(
 
     override fun setAxStackAlpha(alpha: Float) {
         axStackAlpha = alpha
+    }
+
+    override fun setDismissAlpha(alpha: Float) {
+        dismissAlpha = alpha
     }
 
     override fun getDrawableWidth(): Int = iconView?.drawableWidth ?: 0
@@ -729,6 +734,7 @@ constructor(
             FlexSplit,
             SettledProgress,
             AxStack,
+            Dismiss,
         }
 
         private const val INDEX_SPLIT_TRANSLATION = 0
