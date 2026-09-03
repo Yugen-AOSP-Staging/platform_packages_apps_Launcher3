@@ -180,9 +180,11 @@ class DbReader(val mDb: SQLiteDatabase, val mTableName: String, val mContext: Co
                         }
                     }
 
-                    ITEM_TYPE_FOLDER ->
-                        // Ensure that the folder has at least 2 items.
-                        check(getFolderItemsCount(entry) > 1) { "Folder has too few items" }
+                    ITEM_TYPE_FOLDER -> {
+                        check(getFolderItemsCount(entry) > 0) { "Folder is empty" }
+                        entry.minSpanX = entry.spanX
+                        entry.minSpanY = entry.spanY
+                    }
 
                     ITEM_TYPE_APP_GROUP -> {
                         // Ensure that the app group has a supported number of items.

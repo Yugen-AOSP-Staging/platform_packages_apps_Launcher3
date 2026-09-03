@@ -33,7 +33,6 @@ import com.android.launcher3.R
 import com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP
 import com.android.launcher3.dagger.ApplicationContext
 import com.android.launcher3.folder.FolderIcon
-import com.android.launcher3.folder.FolderSettingsView
 import com.android.launcher3.homescreenfiles.HomeScreenFilesProvider
 import com.android.launcher3.homescreenfiles.HomeScreenFilesRenameDialogFactory
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtils
@@ -64,35 +63,11 @@ object PopupDataSource : PopupDataMapper {
             }
         }
 
-    private val handleFolderSettings =
-        { activityContext: ActivityContext, _: ItemInfo, view: View ->
-            if (view is FolderIcon) {
-                AbstractFloatingView.closeAllOpenViews(activityContext)
-                val settingsView =
-                    activityContext
-                        .getLayoutInflater()
-                        .inflate(
-                            R.layout.folder_settings,
-                            activityContext.getDragLayer(),
-                            false,
-                        ) as FolderSettingsView
-                settingsView.show(view)
-            }
-        }
-
-    val folderSettingsPopupData =
-        PopupData(
-            iconResId = R.drawable.ic_setting,
-            labelResId = R.string.folder_settings,
-            popupAction = handleFolderSettings,
-            category = PopupCategory.SYSTEM_SHORTCUT_FIXED,
-        )
-
     override fun getPopupDataByItemInfo(itemInfo: ItemInfo): List<PopupData>? {
         return when (itemInfo.itemType) {
             ITEM_TYPE_FOLDER ->
                 if (itemInfo.container == CONTAINER_DESKTOP) {
-                    listOf(removeDataSource, folderSettingsPopupData)
+                    emptyList()
                 } else {
                     listOf(removeDataSource)
                 }
@@ -141,6 +116,7 @@ class AppWidgetSystemShortcuts @Inject constructor(private val activity: Activit
             (activity.content.getViewByItemId(itemInfo.id) as? AppWidgetHostView)?.appWidgetInfo
                 as? LauncherAppWidgetProviderInfo ?: return null
         return if (widgetInfo.isReconfigurable) listOf(widgetSettingsPopupData) else null
+    }
     }
     }
 
