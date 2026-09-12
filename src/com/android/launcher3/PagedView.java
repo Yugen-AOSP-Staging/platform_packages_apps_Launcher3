@@ -16,6 +16,8 @@
 
 package com.android.launcher3;
 
+import com.android.axion.dragonite.AxDragonite;
+
 import static com.android.app.animation.Interpolators.SCROLL;
 import static com.android.launcher3.MotionEventsUtils.isTrackpadMotionEvent;
 import static com.android.launcher3.Utilities.shouldEnableMouseInteractionChanges;
@@ -510,6 +512,7 @@ public abstract class PagedView<T extends View> extends ViewGroup {
     }
     protected void pageBeginTransition() {
         if (!mIsPageInTransition) {
+            AxDragonite.onFling();
             mIsPageInTransition = true;
             onPageBeginTransition();
         }
@@ -518,6 +521,7 @@ public abstract class PagedView<T extends View> extends ViewGroup {
     protected void pageEndTransition() {
         if (mIsPageInTransition && !mIsBeingDragged && mScroller.isFinished()
                 && (!isShown() || (mEdgeGlowLeft.isFinished() && mEdgeGlowRight.isFinished()))) {
+            AxDragonite.onFlingEnd();
             mIsPageInTransition = false;
             onPageEndTransition();
         }
