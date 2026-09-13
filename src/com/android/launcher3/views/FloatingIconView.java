@@ -44,10 +44,12 @@ import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
 import androidx.annotation.WorkerThread;
 
+import com.android.axion.iconloader.AdaptiveIconHelper;
 import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.InsettableFrameLayout;
 import com.android.launcher3.Launcher;
+import com.android.launcher3.LauncherPrefsExt;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.dragndrop.DragLayer;
@@ -173,7 +175,11 @@ public class FloatingIconView extends FrameLayout implements
 
     void updateHomeGesture(float alpha, RectF rect, float progress, float shapeProgressStart,
             float cornerRadius, float foregroundScale) {
-        mBtvDrawable.setAlpha(0f);
+        if (mClipIconView.isAdaptiveIcon()) {
+            mBtvDrawable.setAlpha(0f);
+        } else {
+            mBtvDrawable.setAlpha(alpha);
+        }
         updateViewAlpha(alpha, 0);
         mClipIconView.updateHomeGesture(rect, progress, shapeProgressStart, cornerRadius, this,
                 mLauncher.getDeviceProfile(), foregroundScale, alpha);
@@ -339,7 +345,9 @@ public class FloatingIconView extends FrameLayout implements
     private static void getIconResult(Launcher l, View originalView, ItemInfo info, RectF pos,
             @Nullable Drawable btvIcon, IconLoadResult outIconLoadResult) {
         Drawable drawable;
-        boolean supportsAdaptiveIcons = !info.isDisabled(); // Use original icon for disabled icons.
+        boolean disableAdaptive =
+                LauncherPrefsExt.isAdaptiveDisabled(l);
+        boolean supportsAdaptiveIcons = !info.isDisabled() && !disableAdaptive;
 
         Drawable badge = null;
         if (info instanceof SystemShortcut) {
@@ -365,7 +373,7 @@ public class FloatingIconView extends FrameLayout implements
                         && fbd.isCreatedForTheme();
                 fullIcon = l.getActivityComponent().getIconLoader().getFullDrawable(
                         info, width, height, shouldThemeIcon);
-            } else if (!(originalView instanceof BubbleTextView)) {
+            } else if (!(originalView instanceof BubbleTextView) && !disableAdaptive) {
                 fullIcon = l.getActivityComponent().getIconLoader().getFullDrawable(
                         info, width, height, true /* shouldThemeIcon */);
             }
@@ -375,6 +383,9 @@ public class FloatingIconView extends FrameLayout implements
                 badge = fullIcon.badge;
             } else {
                 drawable = btvIcon;
+            }
+            if (disableAdaptive && drawable != null) {
+                drawable = AdaptiveIconHelper.wrapToDirectIcon(drawable);
             }
         }
 
@@ -411,6 +422,17 @@ public class FloatingIconView extends FrameLayout implements
                 (InsettableFrameLayout.LayoutParams) getLayoutParams();
         mBadge = badge;
         updateBadgeAlpha();
+        if (mBtvDrawable.getBackground() == null && btvIcon != null) {
+            mBtvDrawable.setBackground(btvIcon.get());
+        }
+        boolean disableAdaptive =
+                LauncherPrefsExt.isAdaptiveDisabled(mLauncher);
+        if (disableAdaptive) {
+            usingCustomShape = false;
+            if (drawable != null) {
+                drawable = AdaptiveIconHelper.wrapToDirectIcon(drawable);
+            }
+        }
         mClipIconView.setIcon(drawable, iconOffset, lp, mIsOpening, usingCustomShape, dp);
         if (mIsOpening) {
             mClipIconView.setForegroundAlpha(mAppOpenIconAlpha);
@@ -639,9 +661,11 @@ public class FloatingIconView extends FrameLayout implements
 
         boolean isThemed = false;
         boolean usingCustomShape = false;
+        boolean disableAdaptive =
+                LauncherPrefsExt.isAdaptiveDisabled(l);
         if (btvIcon != null) {
             isThemed = btvIcon.isThemed();
-            usingCustomShape = (btvIcon.creationFlags & FLAG_CUSTOM_SHAPE) != 0;
+            usingCustomShape = !disableAdaptive && (btvIcon.creationFlags & FLAG_CUSTOM_SHAPE) != 0;
         }
 
         IconLoadResult result = new IconLoadResult(info, isThemed, usingCustomShape);

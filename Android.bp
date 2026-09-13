@@ -351,6 +351,7 @@ android_library {
         "dynamiccolors",
         "LauncherPluginLib",
         "ax_blur",
+        "ax_icon_provider",
         "ax_preferences",
         "ax_utils",
         "ax_icon_loader",

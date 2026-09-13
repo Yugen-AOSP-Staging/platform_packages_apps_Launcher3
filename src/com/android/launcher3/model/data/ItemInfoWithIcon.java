@@ -26,6 +26,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.launcher3.Flags;
+import com.android.launcher3.LauncherPrefsExt;
 import com.android.launcher3.automation.AutomationRepository;
 import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.homescreenfiles.HomeScreenFilesUtilsKt;
@@ -364,7 +365,8 @@ public abstract class ItemInfoWithIcon extends ItemInfo {
         IconShape iconShape = null;
         if (HomeScreenFilesUtilsKt.isFileSystemItem(this)) {
             iconShape = themeManager.getFileShapeData();
-        } else if (supportsCustomShapes(creationFlags)) {
+        } else if (!LauncherPrefsExt.isAdaptiveDisabled(context)
+                && supportsCustomShapes(creationFlags)) {
             iconShape = themeManager.getIconShapeData().getValue();
         }
         if (!themeManager.isIconThemeEnabled()) {
@@ -380,7 +382,6 @@ public abstract class ItemInfoWithIcon extends ItemInfo {
      */
     public boolean supportsCustomShapes(@DrawableCreationFlags int creationFlags) {
         return Flags.enableLauncherIconShapes()
-                && (creationFlags & FLAG_THEMED) != 0
                 && bitmap.isFullBleed();
     }
 

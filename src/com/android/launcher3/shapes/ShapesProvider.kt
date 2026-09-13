@@ -16,7 +16,6 @@
 
 package com.android.launcher3.shapes
 
-import com.android.launcher3.Flags as LauncherFlags
 import com.android.launcher3.R
 
 object ShapesProvider {
@@ -50,13 +49,12 @@ object ShapesProvider {
     const val ROUNDED_RECT_KEY = "rounded_rect"
 
     val iconShapes: Array<IconShapeModel> =
-        if (LauncherFlags.enableLauncherIconShapes()) {
-            arrayOf(
-                IconShapeModel(
-                    key = CIRCLE_KEY,
-                    titleId = R.string.circle_shape_title,
-                    pathString = CIRCLE_PATH,
-                ),
+        arrayOf(
+            IconShapeModel(
+                key = CIRCLE_KEY,
+                titleId = R.string.circle_shape_title,
+                pathString = CIRCLE_PATH,
+            ),
                 IconShapeModel(
                     key = SQUARE_KEY,
                     titleId = R.string.square_shape_title,
@@ -133,13 +131,4 @@ object ShapesProvider {
                     shapeRadius = 8f,
                 ),
             )
-        } else {
-            arrayOf(
-                IconShapeModel(
-                    key = CIRCLE_KEY,
-                    titleId = R.string.circle_shape_title,
-                    pathString = CIRCLE_PATH,
-                )
-            )
-        }
 }
