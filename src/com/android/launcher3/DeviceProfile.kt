@@ -357,9 +357,15 @@ data class DeviceProfile(
         } else if (isScalableGrid) {
             val iconExtraSpacePx =
                 workspaceProfile.iconSizePx - getIconVisibleSizePx(workspaceProfile.iconSizePx)
-            val qsbWidth = if (isHotseatQsbEnabled) hotseatProfile.qsbWidth else 0
-            val sideSpacing =
-                ((deviceProperties.availableWidthPx - (qsbWidth + iconExtraSpacePx)) / 2)
+            // The hotseat is aligned with the QSB, however the QSB has no width when it is
+            // disabled, so fall back to the width of the columns that the hotseat spans.
+            val hotseatWidth =
+                if (isHotseatQsbEnabled) {
+                    hotseatProfile.qsbWidth + iconExtraSpacePx
+                } else {
+                    workspaceProfile.getIconToIconWidthForColumns(hotseatProfile.columnSpan)
+                }
+            val sideSpacing = (deviceProperties.availableWidthPx - hotseatWidth) / 2
             hotseatBarPadding[sideSpacing, 0, sideSpacing] = hotseatBarBottomPadding
         } else {
             // We want the edges of the hotseat to line up with the edges of the workspace, but the
