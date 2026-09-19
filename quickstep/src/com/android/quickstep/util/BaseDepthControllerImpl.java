@@ -218,7 +218,7 @@ public class BaseDepthControllerImpl<
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
                 LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT,
                 LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM);
-        SystemUiProxy.INSTANCE.get(mLauncher).setLauncherDepthWallpaperZoom(0f);
+        SystemUiProxy.INSTANCE.get(mLauncher).setLauncherWallpaperZoom(0f);
     }
 
     public void setWallpaperZoomOverride(float zoom) {
@@ -297,6 +297,7 @@ public class BaseDepthControllerImpl<
      */
     private void applyDepthAndBlur(@Nullable SurfaceTransaction surfaceTransaction,
             boolean applyImmediately, boolean skipSimilarBlur) {
+<<<<<<< HEAD:quickstep/src/com/android/quickstep/util/BaseDepthControllerImpl.java
 
         float wallpaperZoom = mDepth;
         if (Flags.enableExpressiveFolderExpansion()) {
@@ -304,6 +305,12 @@ public class BaseDepthControllerImpl<
         }
         SystemUiProxy.INSTANCE.get(mContainer)
                 .setLauncherDepthWallpaperZoom(getWallpaperZoom(wallpaperZoom));
+=======
+        float depth = mDepth;
+        SystemUiProxy.INSTANCE.get(mLauncher)
+                .setLauncherWallpaperZoom(
+                        Float.isNaN(mWallpaperZoomOverride) ? depth : mWallpaperZoomOverride);
+>>>>>>> 0851e4fa69 ([ax_anim_engine] fixing zoom animation issues):quickstep/src/com/android/quickstep/util/BaseDepthController.java
 
         if (!BlurUtils.supportsBlursOnWindows()) {
             return;
