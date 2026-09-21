@@ -46,6 +46,7 @@ import com.android.launcher3.util.ListenableRef;
 import com.android.launcher3.util.MultiPropertyFactory;
 import com.android.launcher3.util.MultiPropertyFactory.MultiProperty;
 import com.android.quickstep.SystemUiProxy;
+import com.android.systemui.shared.recents.ISystemUiProxy;
 import com.android.systemui.shared.system.BlurUtils;
 
 /**
@@ -218,7 +219,8 @@ public class BaseDepthControllerImpl<
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
                 LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT,
                 LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM);
-        SystemUiProxy.INSTANCE.get(mLauncher).setLauncherWallpaperZoom(0f);
+        SystemUiProxy.INSTANCE.get(mLauncher)
+                .setLauncherWallpaperZoom(ISystemUiProxy.WP_ZOOM_BASE_DEPTH, 0f);
     }
 
     public void setWallpaperZoomOverride(float zoom) {
@@ -297,20 +299,13 @@ public class BaseDepthControllerImpl<
      */
     private void applyDepthAndBlur(@Nullable SurfaceTransaction surfaceTransaction,
             boolean applyImmediately, boolean skipSimilarBlur) {
-<<<<<<< HEAD:quickstep/src/com/android/quickstep/util/BaseDepthControllerImpl.java
-
-        float wallpaperZoom = mDepth;
-        if (Flags.enableExpressiveFolderExpansion()) {
-            wallpaperZoom = Math.max(wallpaperZoom, mWallpaperZoomOnly.value);
-        }
-        SystemUiProxy.INSTANCE.get(mContainer)
-                .setLauncherDepthWallpaperZoom(getWallpaperZoom(wallpaperZoom));
-=======
         float depth = mDepth;
-        SystemUiProxy.INSTANCE.get(mLauncher)
-                .setLauncherWallpaperZoom(
-                        Float.isNaN(mWallpaperZoomOverride) ? depth : mWallpaperZoomOverride);
->>>>>>> 0851e4fa69 ([ax_anim_engine] fixing zoom animation issues):quickstep/src/com/android/quickstep/util/BaseDepthController.java
+        if (Flags.enableExpressiveFolderExpansion()) {
+            depth = Math.max(depth, mWallpaperZoomOnly.value);
+        }
+        float zoom = getWallpaperZoom(depth);
+        SystemUiProxy.INSTANCE.get(mContainer)
+                .setLauncherWallpaperZoom(ISystemUiProxy.WP_ZOOM_BASE_DEPTH, zoom);
 
         if (!BlurUtils.supportsBlursOnWindows()) {
             return;
