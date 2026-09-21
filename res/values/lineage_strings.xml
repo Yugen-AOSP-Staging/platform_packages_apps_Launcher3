@@ -336,4 +336,6 @@
     <string name="pref_disable_adaptive_icons_summary">Disable adaptive icons. This will affect icon shapes and custom shape masking.</string>
     <string name="icon_shape_title">Icon shape</string>
     <string name="icon_shape_system_default">System default</string>
+    <string name="pref_app_launch_blur_title">App launch blur</string>
+    <string name="pref_app_launch_blur_summary">Show blur on app launch and home gesture</string>
 </resources>
