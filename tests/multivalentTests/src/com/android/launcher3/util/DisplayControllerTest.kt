@@ -86,10 +86,14 @@ class DisplayControllerTest {
     private val density = densityDpi / DisplayMetrics.DENSITY_DEFAULT.toFloat()
     private val bounds =
         arrayOf(
-            WindowBounds(Rect(0, 0, width, height), Rect(0, inset, 0, 0), Surface.ROTATION_0),
-            WindowBounds(Rect(0, 0, height, width), Rect(0, inset, 0, 0), Surface.ROTATION_90),
-            WindowBounds(Rect(0, 0, width, height), Rect(0, inset, 0, 0), Surface.ROTATION_180),
-            WindowBounds(Rect(0, 0, height, width), Rect(0, inset, 0, 0), Surface.ROTATION_270),
+            WindowBounds(Rect(0, 0, width, height), Rect(0, inset, 0, 0), Surface.ROTATION_0,
+                densityDpi),
+            WindowBounds(Rect(0, 0, height, width), Rect(0, inset, 0, 0), Surface.ROTATION_90,
+                densityDpi),
+            WindowBounds(Rect(0, 0, width, height), Rect(0, inset, 0, 0), Surface.ROTATION_180,
+                densityDpi),
+            WindowBounds(Rect(0, 0, height, width), Rect(0, inset, 0, 0), Surface.ROTATION_270,
+                densityDpi),
         )
     private lateinit var configuration: Configuration
 
@@ -108,7 +112,7 @@ class DisplayControllerTest {
         whenever(launcherPrefs.get(TASKBAR_PINNING_IN_TOUCH_FIRST_MODE)).thenReturn(false)
 
         // Mock WindowManagerProxy
-        val displayInfo = CachedDisplayInfo(Point(width, height), Surface.ROTATION_0)
+        val displayInfo = CachedDisplayInfo(Point(width, height), Surface.ROTATION_0, densityDpi)
         whenever(windowManagerProxy.getDisplayInfo(any())).thenReturn(displayInfo)
         whenever(windowManagerProxy.estimateInternalDisplayBounds(any()))
             .thenAnswer(
@@ -153,7 +157,7 @@ class DisplayControllerTest {
     @Test
     @UiThreadTest
     fun testRotation() {
-        val displayInfo = CachedDisplayInfo(Point(height, width), Surface.ROTATION_90)
+        val displayInfo = CachedDisplayInfo(Point(height, width), Surface.ROTATION_90, densityDpi)
         whenever(windowManagerProxy.getDisplayInfo(any())).thenReturn(displayInfo)
         whenever(display.rotation).thenReturn(displayInfo.rotation)
         val configuration =
@@ -201,6 +205,7 @@ class DisplayControllerTest {
                 Rect(0, 0, WindowManagerProxy.MIN_TABLET_WIDTH, 800),
                 Rect(),
                 Surface.ROTATION_0,
+                densityDpi,
             )
         val info = setupInfoForLargeScreenTest(bounds, DEFAULT_DISPLAY, 160, false)
 
@@ -214,6 +219,7 @@ class DisplayControllerTest {
                 Rect(0, 0, WindowManagerProxy.MIN_TABLET_WIDTH, 800),
                 Rect(),
                 Surface.ROTATION_0,
+                densityDpi,
             )
         val info = setupInfoForLargeScreenTest(bounds, DEFAULT_DISPLAY, 160, true)
 
@@ -222,7 +228,7 @@ class DisplayControllerTest {
 
     @Test
     fun isLargeScreen_defaultDisplayPhoneSize_returnsFalse() {
-        val bounds = WindowBounds(Rect(0, 0, 400, 800), Rect(), Surface.ROTATION_0)
+        val bounds = WindowBounds(Rect(0, 0, 400, 800), Rect(), Surface.ROTATION_0, densityDpi)
         val info = setupInfoForLargeScreenTest(bounds, DEFAULT_DISPLAY, 160, false)
 
         assertThat(info.isLargeScreen(bounds)).isFalse()
@@ -230,7 +236,7 @@ class DisplayControllerTest {
 
     @Test
     fun isLargeScreen_desktopFormFactorPhoneSize_returnsTrue() {
-        val bounds = WindowBounds(Rect(0, 0, 400, 800), Rect(), Surface.ROTATION_0)
+        val bounds = WindowBounds(Rect(0, 0, 400, 800), Rect(), Surface.ROTATION_0, densityDpi)
         val info = setupInfoForLargeScreenTest(bounds, DEFAULT_DISPLAY, 160, true)
 
         assertThat(info.isLargeScreen(bounds)).isTrue()
@@ -244,6 +250,7 @@ class DisplayControllerTest {
                 Rect(0, 0, WindowManagerProxy.MIN_TABLET_WIDTH, 800),
                 Rect(),
                 Surface.ROTATION_0,
+                densityDpi,
             )
         val info = setupInfoForLargeScreenTest(bounds, externalDisplayId, 160, false)
 
@@ -253,7 +260,7 @@ class DisplayControllerTest {
     @Test
     fun isLargeScreen_externalDisplayPhoneSize_returnsTrue() {
         val externalDisplayId = DEFAULT_DISPLAY + 1
-        val bounds = WindowBounds(Rect(0, 0, 400, 800), Rect(), Surface.ROTATION_0)
+        val bounds = WindowBounds(Rect(0, 0, 400, 800), Rect(), Surface.ROTATION_0, densityDpi)
         val info = setupInfoForLargeScreenTest(bounds, externalDisplayId, 160, false)
 
         assertThat(info.isLargeScreen(bounds)).isTrue()
@@ -262,7 +269,7 @@ class DisplayControllerTest {
     @Test
     fun isLargeScreen_desktopFormFactor_externalDisplayPhoneSize_returnsTrue() {
         val externalDisplayId = DEFAULT_DISPLAY + 1
-        val bounds = WindowBounds(Rect(0, 0, 400, 800), Rect(), Surface.ROTATION_0)
+        val bounds = WindowBounds(Rect(0, 0, 400, 800), Rect(), Surface.ROTATION_0, densityDpi)
         val info = setupInfoForLargeScreenTest(bounds, externalDisplayId, 160, true)
 
         assertThat(info.isLargeScreen(bounds)).isTrue()
@@ -295,7 +302,7 @@ class DisplayControllerTest {
         whenever(resources.configuration).thenReturn(testConfiguration)
 
         // Mock WindowManagerProxy to return the specified bounds
-        val displayInfo = CachedDisplayInfo(Point(width, height), Surface.ROTATION_0)
+        val displayInfo = CachedDisplayInfo(Point(width, height), Surface.ROTATION_0, densityDpi)
         whenever(windowManagerProxy.getDisplayInfo(any())).thenReturn(displayInfo)
         val perDisplayBounds = ArrayMap<CachedDisplayInfo, List<WindowBounds>>()
         perDisplayBounds[displayInfo] = listOf(bounds)

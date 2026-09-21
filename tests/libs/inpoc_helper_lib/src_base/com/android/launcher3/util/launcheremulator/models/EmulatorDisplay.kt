@@ -44,6 +44,7 @@ open class EmulatorDisplay(
         return CachedDisplayInfo(
             size,
             rotation,
+            density,
             DisplayCutout(Insets.of(cutoutRotated), null, null, null, null),
         )
     }

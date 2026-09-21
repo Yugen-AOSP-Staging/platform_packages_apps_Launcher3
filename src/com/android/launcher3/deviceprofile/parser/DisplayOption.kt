@@ -116,26 +116,31 @@ class DisplayOption private constructor(@JvmField val grid: GridOption, ta: Type
         private fun determineGridSizeInDPs(displayInfo: LauncherDisplayInfo): Pair<Float, Float> {
             val deviceType = displayInfo.deviceType
 
-            var minWidthPx = Int.MAX_VALUE
-            var minHeightPx = Int.MAX_VALUE
+            var minWidth = Float.MAX_VALUE
+            var minHeight = Float.MAX_VALUE
             for (bounds in displayInfo.supportedBounds) {
                 val isLargeScreen = displayInfo.isLargeScreen(bounds)
                 if (isLargeScreen && deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY) {
                     // For split displays, take half width per page
-                    minWidthPx = min(minWidthPx, (bounds.availableSize.x / 2))
-                    minHeightPx = min(minHeightPx, bounds.availableSize.y)
+                    minWidth =
+                        min(minWidth, Utilities.dpiFromPx(bounds.availableSize.x / 2, bounds.densityDpi))
+                    minHeight =
+                        min(minHeight, Utilities.dpiFromPx(bounds.availableSize.y, bounds.densityDpi))
                 } else if (!isLargeScreen && bounds.isLandscape) {
                     // We will use transposed layout in this case
-                    minWidthPx = min(minWidthPx, bounds.availableSize.y)
-                    minHeightPx = min(minHeightPx, bounds.availableSize.x)
+                    minWidth =
+                        min(minWidth, Utilities.dpiFromPx(bounds.availableSize.y, bounds.densityDpi))
+                    minHeight =
+                        min(minHeight, Utilities.dpiFromPx(bounds.availableSize.x, bounds.densityDpi))
                 } else {
-                    minWidthPx = min(minWidthPx, bounds.availableSize.x)
-                    minHeightPx = min(minHeightPx, bounds.availableSize.y)
+                    minWidth =
+                        min(minWidth, Utilities.dpiFromPx(bounds.availableSize.x, bounds.densityDpi))
+                    minHeight =
+                        min(minHeight, Utilities.dpiFromPx(bounds.availableSize.y, bounds.densityDpi))
                 }
             }
 
-            return Utilities.dpiFromPx(minWidthPx.toFloat(), displayInfo.densityDpi) to
-                Utilities.dpiFromPx(minHeightPx.toFloat(), displayInfo.densityDpi)
+            return minWidth to minHeight
         }
 
         /**

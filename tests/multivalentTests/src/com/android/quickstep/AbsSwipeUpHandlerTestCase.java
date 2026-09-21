@@ -353,7 +353,7 @@ public abstract class AbsSwipeUpHandlerTestCase<
         RECENTS_VIEW recentsView = getRecentsView();
 
         // Disabling gestureMode to disable logging during tests
-        WindowBounds testBounds = new WindowBounds(1, 1, 1, 1, -1);
+        WindowBounds testBounds = new WindowBounds(1, 1, 1, 1, -1, 0);
         DeviceProfile dp = InvariantDeviceProfile.INSTANCE.get(mContext)
                 .getBestMatch(1, 1, testBounds.rotationHint)
                 .toBuilder()

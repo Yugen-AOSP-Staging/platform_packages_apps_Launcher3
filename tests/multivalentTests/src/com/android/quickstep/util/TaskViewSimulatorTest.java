@@ -280,7 +280,8 @@ public class TaskViewSimulatorTest {
     public void testDesktopTaskCornerRadius_fromTask() {
         final Point displaySize = new Point(1200, 2450);
         final Rect appBounds = new Rect(0, 0, displaySize.x, displaySize.y);
-        final WindowBounds windowBounds = new WindowBounds(appBounds, new Rect());
+        final WindowBounds windowBounds =
+                new WindowBounds(appBounds, new Rect(), DisplayMetrics.DENSITY_DEFAULT);
 
         final BaseContainerInterface mockSizeStrategy = mock(BaseContainerInterface.class);
         doAnswer(invocation -> {
@@ -339,7 +340,8 @@ public class TaskViewSimulatorTest {
     public void testDesktopTaskCornerRadius_fromRemoteAnimationTarget() {
         final Point displaySize = new Point(1200, 2450);
         final Rect appBounds = new Rect(0, 0, displaySize.x, displaySize.y);
-        final WindowBounds windowBounds = new WindowBounds(appBounds, new Rect());
+        final WindowBounds windowBounds =
+                new WindowBounds(appBounds, new Rect(), DisplayMetrics.DENSITY_DEFAULT);
 
         final BaseContainerInterface mockSizeStrategy = mock(BaseContainerInterface.class);
         doAnswer(invocation -> {
@@ -449,9 +451,11 @@ public class TaskViewSimulatorTest {
         }
 
         private TaskViewSimulator build() {
-            final CachedDisplayInfo cdi = new CachedDisplayInfo(mDisplaySize, mRotation);
+            final CachedDisplayInfo cdi =
+                    new CachedDisplayInfo(mDisplaySize, mRotation, mDensityDpi);
             final WindowBounds windowBounds = new WindowBounds(
-                    new Rect(0, 0, mDisplaySize.x, mDisplaySize.y), mDisplayInsets);
+                    new Rect(0, 0, mDisplaySize.x, mDisplaySize.y), mDisplayInsets,
+                    mDensityDpi);
 
             final WindowManagerProxy wmProxy = mock(WindowManagerProxy.class);
             doReturn(cdi).when(wmProxy).getDisplayInfo(any());
@@ -527,7 +531,7 @@ public class TaskViewSimulatorTest {
                     ? Surface.ROTATION_90 : Surface.ROTATION_0;
             WindowBounds wm = new WindowBounds(
                     new Rect(0, 0, mDisplaySize.x, mDisplaySize.y),
-                    mDisplayInsets);
+                    mDisplayInsets, mDensityDpi);
             List<WindowBounds> allBounds = new ArrayList<>(4);
             for (int i = 0; i < 4; i++) {
                 Rect boundsR = new Rect(wm.bounds);
@@ -536,7 +540,7 @@ public class TaskViewSimulatorTest {
                 RotationUtils.rotateRect(insetsR, RotationUtils.deltaRotation(rotation, i));
                 RotationUtils.rotateRect(boundsR, RotationUtils.deltaRotation(rotation, i));
                 boundsR.set(0, 0, Math.abs(boundsR.width()), Math.abs(boundsR.height()));
-                allBounds.add(new WindowBounds(boundsR, insetsR));
+                allBounds.add(new WindowBounds(boundsR, insetsR, mDensityDpi));
             }
 
             final TaskViewSimulator tvs = new TaskViewSimulatorBuilder()

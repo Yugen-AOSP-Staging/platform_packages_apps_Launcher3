@@ -51,6 +51,7 @@ data class DeviceProperties(
     val insets: Rect,
     val deviceConfiguration: DeviceConfiguration,
     val taskbarConfiguration: TaskbarConfiguration,
+    val densityDpi: Int
 ) {
 
     /**
@@ -61,7 +62,7 @@ data class DeviceProperties(
         get() = isPhone
 
     fun createWindowBounds() =
-        WindowBounds(widthPx, heightPx, availableWidthPx, availableHeightPx, rotationHint)
+        WindowBounds(widthPx, heightPx, availableWidthPx, availableHeightPx, rotationHint, densityDpi)
 
     /**
      * When `true`, the device is in landscape mode and the hotseat is on the right column. When
@@ -130,6 +131,7 @@ data class DeviceProperties(
                                 (taskbarOrBubbleBarOnPhones &&
                                     deviceConfiguration.isGestureMode)) && isTaskbarDrawnInProcess
                     ),
+                densityDpi = windowBounds.densityDpi,
             )
         }
     }

@@ -501,8 +501,8 @@ class DeskToFullscreenTransitionTest {
     ): LauncherDisplayInfo {
         val context = mock<Context>()
         val size = Point(width, height)
-        val cachedDisplayInfo = CachedDisplayInfo(size, 0)
-        val windowBounds = WindowBounds(Rect(0, 0, width, height), Rect())
+        val cachedDisplayInfo = CachedDisplayInfo(size, 0, 160)
+        val windowBounds = WindowBounds(Rect(0, 0, width, height), Rect(), 160)
         val boundsMap = ArrayMap<CachedDisplayInfo, List<WindowBounds>>()
         boundsMap[cachedDisplayInfo] = listOf(windowBounds)
 
