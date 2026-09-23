@@ -283,7 +283,12 @@ constructor(
             val lowerIndex = max(0, centerPageIndex - visibleRange)
             val upperIndex = centerPageIndex + visibleRange
 
-            getTaskViewsWithIndexInParent().filter { (index, _) -> index in lowerIndex..upperIndex }
+            getTaskViewsWithIndexInParent().filter { (index, taskView) ->
+                index in lowerIndex..upperIndex ||
+                    recentsView.isTaskViewVisible(taskView) ||
+                    (recentsView.enableDrawingLiveTile &&
+                        taskView == recentsView.runningTaskView)
+            }
         }
 
     fun getVisibleTaskIds(): List<Int> =
