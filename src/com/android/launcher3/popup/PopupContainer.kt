@@ -41,6 +41,7 @@ import com.android.launcher3.dragndrop.DragOptions
 import com.android.launcher3.folder.Folder
 import com.android.launcher3.logging.StatsLogManager.LauncherEvent
 import com.android.launcher3.logging.StatsLogManager.LauncherEvent.IGNORE
+import com.android.launcher3.folder.FolderIcon
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.model.data.ItemInfoWithIcon
 import com.android.launcher3.model.data.WorkspaceItemInfo
@@ -349,6 +350,13 @@ open class PopupContainer<T : ActivityContext>(
 
     override fun isOfType(type: Int): Boolean {
         return (type and AbstractFloatingView.TYPE_ACTION_POPUP) != 0
+    }
+
+    override fun shouldAddArrow(): Boolean {
+        if (originalView is FolderIcon) {
+            return false
+        }
+        return super.shouldAddArrow()
     }
 
     @CallSuper

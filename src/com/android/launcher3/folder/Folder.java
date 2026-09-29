@@ -1100,6 +1100,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         mBlurBackgroundHelper.folderCloseComplete();
 
         if (mFolderIcon != null) {
+            mFolderIcon.onTitleChanged(mInfo.title);
             mFolderIcon.invalidate();
             mFolderIcon.setVisibility(View.VISIBLE);
             mFolderIcon.setIconVisible(true);
