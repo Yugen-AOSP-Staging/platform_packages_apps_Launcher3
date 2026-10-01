@@ -32,6 +32,7 @@ import android.view.ViewConfiguration;
 import com.android.launcher3.AbstractFloatingView;
 import com.android.launcher3.BaseActivity;
 import com.android.launcher3.DeviceProfile;
+import com.android.launcher3.Launcher;
 import com.android.launcher3.util.TouchController;
 import com.android.quickstep.SystemUiProxy;
 import com.android.quickstep.util.CachedEventDispatcher;
@@ -106,6 +107,9 @@ public class StatusBarTouchController implements TouchController {
             float dy = ev.getY() - mDownEvent.y;
             float dx = ev.getX() - mDownEvent.x;
             if (dy > mTouchSlop && dy > Math.abs(dx)) {
+                if (mLauncher instanceof Launcher launcher) {
+                    launcher.onNotificationShadeExpandChanged(true);
+                }
                 if (!mEventDispatcher.hasConsumer()) {
                     mEventDispatcher.setConsumer(this::dispatchTouchEvent);
                 }

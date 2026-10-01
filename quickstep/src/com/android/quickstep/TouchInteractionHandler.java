@@ -62,6 +62,7 @@ import com.android.app.displaylib.DisplayRepository;
 import com.android.app.displaylib.PerDisplayRepository;
 import com.android.launcher3.ConstantItem;
 import com.android.launcher3.EncryptionType;
+import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.concurrent.annotations.Ui;
 import com.android.launcher3.dagger.ApplicationContext;
@@ -393,6 +394,13 @@ public class TouchInteractionHandler extends ContextWrapper {
                     // they ever will, they should be taken care of.
                     mSystemUiProxy.setLastSystemUiStateFlags(systemUiStateFlags);
                     mOverviewComponentObserver.get().setHomeDisabled(deviceState.isHomeDisabled());
+                    boolean isShadeActive = (systemUiStateFlags & (com.android.systemui.shared.system.QuickStepContract.SYSUI_STATE_NOTIFICATION_PANEL_VISIBLE
+                            | com.android.systemui.shared.system.QuickStepContract.SYSUI_STATE_NOTIFICATION_PANEL_EXPANDED
+                            | com.android.systemui.shared.system.QuickStepContract.SYSUI_STATE_QUICK_SETTINGS_EXPANDED)) != 0;
+                    Launcher launcher = Launcher.ACTIVITY_TRACKER.getCreatedContext();
+                    if (launcher != null) {
+                        launcher.getPerfController().onNotificationShadeExpandChanged(isShadeActive);
+                    }
                 }
                 taskAnimationManager.onSystemUiFlagsChanged(lastSysUIFlags, systemUiStateFlags);
             }
