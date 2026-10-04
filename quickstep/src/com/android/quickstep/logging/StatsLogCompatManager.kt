@@ -32,6 +32,7 @@ import com.android.launcher3.concurrent.annotations.LightweightBackground
 import com.android.launcher3.concurrent.annotations.LightweightBackgroundPriority.UI
 import com.android.launcher3.dagger.ApplicationContext
 import com.android.launcher3.display.DisplayController
+import com.android.launcher3.folder.AxFolderExt
 import com.android.launcher3.logger.LauncherAtom
 import com.android.launcher3.logger.LauncherAtom.ContainerInfo
 import com.android.launcher3.logger.LauncherAtom.ContainerInfo.ContainerCase.ALL_APPS_CONTAINER
@@ -243,8 +244,9 @@ object StatsLogCompatManager {
                         val info = mItemInfo ?: return
                         val collectionInfo =
                             if (info.container > 0) {
-                                homeScreenRepository.workspaceState.value[info.container]
-                                    as? CollectionInfo
+                                AxFolderExt.getAllAppsFolderInfo(context, info)
+                                    ?: homeScreenRepository.workspaceState.value[info.container]
+                                        as? CollectionInfo
                             } else null
                         val proto =
                             if (info === DEFAULT_ITEM_INFO) {
