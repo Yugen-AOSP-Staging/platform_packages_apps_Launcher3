@@ -35,7 +35,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.launcher3.AbstractFloatingView;
-import com.android.axion.dragonite.AxDragonite;
+import com.android.launcher3.AxLauncherSceneBooster;
 import com.android.launcher3.DragSource;
 import com.android.launcher3.DropTarget;
 import com.android.launcher3.DropTarget.DragObject;
@@ -430,7 +430,7 @@ public class DragController implements DragDriver.EventListener, TouchController
     protected void onDragViewInitialized() { }
 
     protected void callOnDragStart() {
-        AxDragonite.onDragAndDrop();
+        AxLauncherSceneBooster.beginScene(AxLauncherSceneBooster.SCENE_DRAG_AND_DROP);
         if (mOptions.preDragCondition != null) {
             mOptions.preDragCondition.onPreDragEnd(mDragObject, true /* dragStarted*/);
         }
@@ -561,7 +561,7 @@ public class DragController implements DragDriver.EventListener, TouchController
     }
 
     protected void callOnDragEnd() {
-        AxDragonite.onDragAndDropEnd();
+        AxLauncherSceneBooster.endScene(AxLauncherSceneBooster.SCENE_DRAG_AND_DROP);
         if (mIsInPreDrag && mOptions.preDragCondition != null) {
             mOptions.preDragCondition.onPreDragEnd(mDragObject, false /* dragStarted*/);
         }

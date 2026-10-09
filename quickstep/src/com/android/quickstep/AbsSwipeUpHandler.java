@@ -15,7 +15,7 @@
  */
 package com.android.quickstep;
 
-import com.android.axion.dragonite.AxDragonite;
+import com.android.launcher3.AxLauncherSceneBooster;
 
 import static android.app.WindowConfiguration.ACTIVITY_TYPE_HOME;
 import static android.app.WindowConfiguration.WINDOWING_MODE_FREEFORM;
@@ -1190,7 +1190,7 @@ public abstract class AbsSwipeUpHandler<
 
     @UiThread
     public void onGestureStarted(boolean isLikelyToStartNewTask) {
-        AxDragonite.onGestureStart();
+        AxLauncherSceneBooster.beginScene(AxLauncherSceneBooster.SCENE_NORMAL_ANIMATION);
         mContainerInterface.closeOverlay();
         TaskUtils.INSTANCE.closeSystemWindowsAsync(CLOSE_SYSTEM_WINDOWS_REASON_RECENTS);
 
@@ -1313,7 +1313,7 @@ public abstract class AbsSwipeUpHandler<
             PointF velocityPxPerMs,
             boolean horizontalTouchSlopPassed,
             @Nullable PointF totalDisplacement) {
-        AxDragonite.onGestureEnd();
+        AxLauncherSceneBooster.endScene(AxLauncherSceneBooster.SCENE_NORMAL_ANIMATION);
         final float absVelocityX = Math.abs(velocityPxPerMs.x);
         final float absVelocityY = Math.abs(endVelocityPxPerMs);
         final float velocityAngle = (float) Math.toDegrees(Math.atan2(absVelocityY, absVelocityX));
