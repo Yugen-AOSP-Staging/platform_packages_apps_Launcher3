@@ -111,7 +111,9 @@ data class HotseatProfileInitialValues(
                     if (deviceProperties.isTwoPanels) twoPanelCanInline else tabletInlineQsb
 
                 qsbHeight = res.getDimensionPixelSize(R.dimen.qsb_widget_height)
-                isQsbInline = (inv.inlineQsb[typeIndex] && canQsbInline) || inv.isFixedLandscape
+                isQsbInline =
+                    ((inv.inlineQsb[typeIndex] && canQsbInline) || inv.isFixedLandscape) &&
+                        qsbHeight > 0
                 qsbShadowHeight = res.getDimensionPixelSize(R.dimen.qsb_shadow_height)
                 qsbSpace = responsiveHotseatSpec.hotseatQsbSpace
                 minQsbMargin = res.getDimensionPixelSize(R.dimen.min_qsb_margin)
