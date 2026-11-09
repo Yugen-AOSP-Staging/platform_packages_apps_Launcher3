@@ -1986,6 +1986,28 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
         return mControllers.uiController.getSupportedSplitPosition();
     }
 
+    /** Adds the given view to WindowManager with the provided LayoutParams (creates new window). */
+    public void addWindowView(View view, WindowManager.LayoutParams windowLayoutParams) {
+        if (!view.isAttachedToWindow()) {
+            // The window context backing mWindowManager only accepts its own window type, so
+            // add navigation bar panels through the context created for that type.
+            WindowManager windowManager = mWindowManager;
+            if (windowLayoutParams.type == TYPE_NAVIGATION_BAR_PANEL
+                    && mNavigationBarPanelContext != null) {
+                windowManager = mNavigationBarPanelContext.getSystemService(WindowManager.class);
+            }
+            windowManager.addView(view, windowLayoutParams);
+        }
+    }
+
+    /** Removes the given view from WindowManager. See {@link #addWindowView}. */
+    public void removeWindowView(View view) {
+        if (view.isAttachedToWindow()) {
+            mWindowManager.removeViewImmediate(view);
+        }
+    }
+    }
+
     @Override
     public void startSplitSelection(SplitSelectSource splitSelectSource) {
         mControllers.uiController.startSplitSelection(splitSelectSource);
