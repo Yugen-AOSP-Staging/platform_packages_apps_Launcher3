@@ -2470,7 +2470,7 @@ public class Launcher extends StatefulActivity<LauncherState>
         Rect pos = new Rect();
         pos.offsetTo((int) x, (int) y);
         pos.inset(-20, -20);
-        PopupContainer.Companion.showForMenuItems(
+        PopupContainer.Companion.showForHomeScreenMenu(
                 this,
                 getRootView(),
                 WorkspaceLongPressOptions.getAll(this),

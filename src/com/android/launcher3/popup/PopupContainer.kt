@@ -23,6 +23,8 @@ import android.os.Trace
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.CallSuper
 import androidx.annotation.VisibleForTesting
 import androidx.compose.ui.platform.ComposeView
@@ -151,6 +153,46 @@ open class PopupContainer<T : ActivityContext>(
             }
             show()
         }
+    }
+
+    private fun showHomeScreenMenu(
+        systemShortcuts: List<PopupData>,
+        activityContext: ActivityContext,
+        itemView: View,
+    ) {
+        systemShortcutsCount = systemShortcuts.size
+        val container = inflateAndAdd<ViewGroup>(R.layout.home_screen_popup_menu, this)
+        systemShortcutContainer = container
+        val spacing =
+            resources.getDimensionPixelSize(R.dimen.home_screen_popup_item_spacing)
+        val horizontalMargin =
+            resources.getDimensionPixelSize(R.dimen.home_screen_popup_horizontal_margin)
+        val screenWidth =
+            activityContext.asContext().resources.displayMetrics.widthPixels
+        val popupWidth = maxOf(0, screenWidth - horizontalMargin * 2)
+        container.layoutParams.width = popupWidth
+
+        systemShortcuts.forEachIndexed { index, systemShortcut ->
+            val row = inflateAndAdd<View>(R.layout.home_screen_popup_menu_item, container)
+            val label = systemShortcut.label.getText(context)
+            row.findViewById<ImageView>(R.id.home_screen_popup_icon)
+                .setImageResource(systemShortcut.iconResId)
+            row.findViewById<TextView>(R.id.home_screen_popup_label).text = label
+            row.contentDescription = label
+            if (index > 0) {
+                (row.layoutParams as ViewGroup.MarginLayoutParams).topMargin = spacing
+            }
+            row.setOnClickListener {
+                if (systemShortcut.eventId != IGNORE) {
+                    activityContext.statsLogManager
+                        .logger()
+                        .withItemInfo(itemInfo)
+                        .log(systemShortcut.eventId)
+                }
+                systemShortcut.popupAction.invoke(activityContext, itemInfo, itemView)
+            }
+        }
+        show()
     }
 
     fun showPopupData(systemShortcuts: List<PopupData>, deepShortcutCount: Int = 0) {
@@ -455,6 +497,29 @@ open class PopupContainer<T : ActivityContext>(
                 .apply {
                     fixedDragLayerPos = popupPos
                     showForSystemShortcuts(items, activity, view)
+                }
+        }
+
+        /**
+         * Shows the home screen long-press menu using the revamped pill card style,
+         * preserving the current menu items and popup size.
+         */
+        @JvmOverloads
+        fun showForHomeScreenMenu(
+            activity: ActivityContext,
+            view: View,
+            items: List<PopupData>,
+            popupPos: Rect? = null,
+        ): PopupContainer<ActivityContext>? {
+            if (items.isEmpty()) return null
+            return create<ActivityContext>(
+                    activity.asContext(),
+                    view,
+                    view.tag as? ItemInfo ?: ItemInfo().apply { itemType = ITEM_TYPE_CUSTOM_VIEW },
+                )
+                .apply {
+                    fixedDragLayerPos = popupPos
+                    showHomeScreenMenu(items, activity, view)
                 }
         }
     }

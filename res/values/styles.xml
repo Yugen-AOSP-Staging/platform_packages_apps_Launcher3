@@ -428,6 +428,12 @@
         <item name="android:textFontWeight">500</item>
     </style>
 
+    <style name="HomeScreenPopupItemText" parent="PopupMenuItemText">
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineHeight">20sp</item>
+        <item name="android:textFontWeight">600</item>
+    </style>
+
     <style name="ExpandButtonText" parent="PopupMenuItemText">
         <item name="android:fontFamily">variable-label-medium</item>
         <item name="android:textSize">12sp</item>
