@@ -2005,7 +2005,6 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
             mWindowManager.removeViewImmediate(view);
         }
     }
-    }
 
     @Override
     public void startSplitSelection(SplitSelectSource splitSelectSource) {

@@ -117,6 +117,24 @@ data class DeviceProfile(
     val isHotseatQsbEnabled: Boolean
         get() = hotseatProfile.qsbHeight > 0
 
+    /** Returns the width of the hotseat QSB, or 0 when the hotseat QSB is disabled. */
+    fun getHotseatQsbWidth(): Int {
+        if (!isHotseatQsbEnabled) {
+            return 0
+        }
+        val iconExtraSpacePx =
+            workspaceProfile.iconSizePx - getIconVisibleSizePx(workspaceProfile.iconSizePx)
+        return if (hotseatProfile.isQsbInline) {
+            workspaceProfile.getIconToIconWidthForColumns(panelCount * inv.numColumns) -
+                workspaceProfile.iconSizePx * hotseatProfile.numShownIcons -
+                hotseatProfile.borderSpace * hotseatProfile.numShownIcons -
+                iconExtraSpacePx
+        } else {
+            workspaceProfile.getIconToIconWidthForColumns(hotseatProfile.columnSpan) -
+                iconExtraSpacePx
+        }
+    }
+
     /** Gets the number of panels within the workspace. */
     val panelCount: Int
         get() = deviceProperties.panelCount

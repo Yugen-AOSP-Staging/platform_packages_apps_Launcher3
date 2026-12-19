@@ -856,9 +856,6 @@ public class TaskbarManagerImpl {
             }
             return new TaskbarUIController();
         }
-            }
-            return new TaskbarUIController();
-        }
     }
 
     /**
