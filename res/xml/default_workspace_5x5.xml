@@ -130,8 +130,6 @@
 
     <!-- Screen 1 -->
     <appwidget
-        launcher:packageName="org.lineageos.twelve"
-        launcher:className="org.lineageos.twelve.ui.widgets.NowPlayingAppWidgetProvider"
         launcher:screen="1"
         launcher:x="0"
         launcher:y="0"
@@ -155,8 +153,6 @@
     </resolve>
 
     <favorite
-        launcher:packageName="org.lineageos.twelve"
-        launcher:className="org.lineageos.twelve.MainActivity"
         launcher:screen="1"
         launcher:x="2"
         launcher:y="-1" />
