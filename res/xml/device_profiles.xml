@@ -36,11 +36,6 @@
             launcher:minWidthDps="200"
             launcher:minHeightDps="200"
             launcher:iconImageSize="120"
-            launcher:iconTextSize="17.0"
-            launcher:allAppsIconSize="60.0"
-            launcher:allAppsIconTextSize="14.0"
-            launcher:allAppsBorderSpace="16"
-            launcher:allAppsCellHeight="104"
             launcher:canBeDefault="true" />
 
         <display-option
@@ -48,11 +43,6 @@
             launcher:minWidthDps="200"
             launcher:minHeightDps="300"
             launcher:iconImageSize="120"
-            launcher:iconTextSize="17.0"
-            launcher:allAppsIconSize="60"
-            launcher:allAppsIconTextSize="14.0"
-            launcher:allAppsBorderSpace="16"
-            launcher:allAppsCellHeight="104"
             launcher:canBeDefault="true" />
 
     </grid-option>
@@ -105,11 +95,6 @@
             launcher:minWidthDps="320"
             launcher:minHeightDps="800"
             launcher:iconImageSize="64"
-            launcher:iconTextSize="14.0"
-            launcher:allAppsIconSize="56"
-            launcher:allAppsIconTextSize="13.0"
-            launcher:allAppsBorderSpace="12"
-            launcher:allAppsCellHeight="96"
             launcher:canBeDefault="true" />
 
     </grid-option>
@@ -226,9 +211,6 @@
             launcher:minWidthDps="406"
             launcher:minHeightDps="694"
             launcher:iconImageSize="56"
-            launcher:iconTextSize="12.0"
-            launcher:allAppsBorderSpace="16"
-            launcher:allAppsCellHeight="104"
             launcher:startAlignTaskbar="true"
             launcher:startAlignTaskbarLandscape="true"
             launcher:canBeDefault="true" />
@@ -253,9 +235,6 @@
             launcher:minWidthDps="406"
             launcher:minHeightDps="694"
             launcher:iconImageSize="56"
-            launcher:iconTextSize="12.0"
-            launcher:allAppsBorderSpace="16"
-            launcher:allAppsCellHeight="104"
             launcher:startAlignTaskbar="true"
             launcher:startAlignTaskbarLandscape="true"
             launcher:canBeDefault="true" />
@@ -338,9 +317,6 @@
             launcher:minWidthDps="406"
             launcher:minHeightDps="694"
             launcher:iconImageSize="48"
-            launcher:iconTextSize="12.0"
-            launcher:allAppsBorderSpace="16"
-            launcher:allAppsCellHeight="104"
             launcher:startAlignTaskbar="true"
             launcher:startAlignTaskbarLandscape="true"
             launcher:canBeDefault="true" />
