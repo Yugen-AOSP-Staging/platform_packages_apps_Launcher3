@@ -156,6 +156,12 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         }
     }
 
+    open override fun focusSearchField() {
+        if (isInitialized) {
+            searchBarController.focusSearchField()
+        }
+    }
+
     open override fun setFocusedResultTitle(
         title: CharSequence?,
         subtitle: CharSequence?,

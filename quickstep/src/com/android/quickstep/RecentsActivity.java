@@ -21,7 +21,6 @@ import static android.view.RemoteAnimationTarget.MODE_CLOSING;
 import static android.view.RemoteAnimationTarget.MODE_OPENING;
 
 import static com.android.app.animation.Interpolators.FINAL_FRAME;
-import static com.android.launcher3.Flags.blurOnMoreSurfaces;
 import static com.android.launcher3.LauncherConstants.SavedInstanceKeys.RUNTIME_STATE;
 import static com.android.launcher3.LauncherConstants.SavedInstanceKeys.RUNTIME_STATE_RECREATE_TO_UPDATE_THEME;
 import static com.android.launcher3.QuickstepTransitionManager.RECENTS_LAUNCH_DURATION;
@@ -224,12 +223,8 @@ public final class RecentsActivity extends StatefulActivity<RecentsState> implem
             return null;
         }));
         mDepthController = new DepthController<>(this, blurState);
-        getTheme().applyStyle(blurEnabled ? R.style.OverviewBlurStyle
-                : R.style.OverviewBlurFallbackStyle, true);
-        if (blurOnMoreSurfaces()) {
-            getTheme().applyStyle(blurEnabled ? R.style.FolderBlurStyle
-                    : R.style.FolderBlurFallbackStyle, true);
-        }
+        getTheme().applyStyle(
+                blurEnabled ? R.style.OverviewBlurStyle : R.style.OverviewBlurFallbackStyle, true);
     }
 
     public DepthController<RecentsState, RecentsActivity> getDepthController() {

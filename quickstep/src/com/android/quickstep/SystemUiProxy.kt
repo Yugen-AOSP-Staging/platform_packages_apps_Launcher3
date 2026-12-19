@@ -304,13 +304,6 @@ constructor(
             systemUiProxy?.onKeyEvent(keycode, displayId)
         }
 
-    fun onLongPressKeyEvent(keycode: Int, displayId: Int) =
-        executeWithErrorLog({
-            "Failed call onLongPressKeyEvent ${KeyEvent.keyCodeToString(keycode)}"
-        }) {
-            systemUiProxy?.onLongPressKeyEvent(keycode, displayId)
-        }
-
     fun onImeSwitcherPressed() =
         executeWithErrorLog({ "Failed call onImeSwitcherPressed" }) {
             systemUiProxy?.onImeSwitcherPressed()
@@ -451,14 +444,6 @@ constructor(
         Preconditions.assertUIThread()
         executeWithErrorLog({ "Failed call onStatusBarTouchEvent with arg: $event" }) {
             systemUiProxy?.onStatusBarTouchEvent(event)
-        }
-    }
-
-    @MainThread
-    fun onSleepEvent(event: MotionEvent) {
-        Preconditions.assertUIThread()
-        executeWithErrorLog({ "Failed call onSleepEvent with arg: $event" }) {
-            systemUiProxy?.onSleepEvent(event)
         }
     }
 

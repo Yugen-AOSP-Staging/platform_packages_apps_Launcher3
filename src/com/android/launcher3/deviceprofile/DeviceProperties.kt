@@ -94,6 +94,8 @@ data class DeviceProperties(
                 windowBounds,
                 deviceConfiguration,
                 isTaskbarDrawnInProcess,
+                isDefaultLandscape = info.isDefaultLandscape,
+                cutout = info.cutout,
             )
 
         fun createDeviceProperties(
@@ -101,6 +103,8 @@ data class DeviceProperties(
             windowBounds: WindowBounds,
             deviceConfiguration: DeviceConfiguration,
             isTaskbarDrawnInProcess: Boolean,
+            isDefaultLandscape: Boolean = false,
+            cutout: Rect = Rect(),
         ): DeviceProperties {
             val windowX = windowBounds.bounds.left
             val windowY = windowBounds.bounds.top
@@ -134,8 +138,8 @@ data class DeviceProperties(
                                     deviceConfiguration.isGestureMode)) && isTaskbarDrawnInProcess
                     ),
                 densityDpi = windowBounds.densityDpi,
-                isDefaultLandscape = info.isDefaultLandscape,
-                cutout = info.cutout,
+                isDefaultLandscape = isDefaultLandscape,
+                cutout = cutout,
             )
         }
     }
