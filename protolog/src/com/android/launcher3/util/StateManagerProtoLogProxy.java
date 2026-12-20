@@ -43,7 +43,7 @@ public class StateManagerProtoLogProxy {
     }
 
     public static boolean isLoggingToLogcat() {
-        return IS_STATE_MANAGER_PROTOLOG_ENABLED && PROTO_LOG_GROUP.isLogToLogcat();
+        return IS_STATE_MANAGER_PROTOLOG_ENABLED && LAUNCHER_STATE_MANAGER.isLogToLogcat();
     }
 
     private static void logToLogcatIfNeeded(String message, Object... args) {
