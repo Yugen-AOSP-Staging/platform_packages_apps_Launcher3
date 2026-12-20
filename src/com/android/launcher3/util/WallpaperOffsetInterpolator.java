@@ -223,7 +223,7 @@ public class WallpaperOffsetInterpolator {
         } else if (mWindowToken != null && !mRegistered) {
             mWallpaperChangeReceiver.register(
                     actionsFilter(ACTION_WALLPAPER_CHANGED),
-                    0 /* flags */,
+                    Context.RECEIVER_NOT_EXPORTED /* flags */,
                     null /* permission */,
                     this::onWallpaperChanged);
             mWorkspaceStylePrefs.addChangeListener(LauncherPrefs.get(mContext),

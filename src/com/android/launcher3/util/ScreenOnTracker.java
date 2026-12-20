@@ -73,7 +73,7 @@ public class ScreenOnTracker {
         mIsScreenOn = true;
         mReceiver.register(
                 actionsFilter(ACTION_SCREEN_ON, ACTION_SCREEN_OFF, ACTION_USER_PRESENT),
-                0, null, null); // Add all arguments to allow argument matcher
+                Context.RECEIVER_NOT_EXPORTED, null, null); // Add all arguments to allow argument matcher
         tracker.addCloseable(mReceiver);
     }
 

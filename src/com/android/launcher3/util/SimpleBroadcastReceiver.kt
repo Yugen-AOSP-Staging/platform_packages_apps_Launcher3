@@ -72,7 +72,7 @@ constructor(
     @JvmOverloads
     fun register(
         filter: IntentFilter,
-        flags: Int = 0,
+        flags: Int = Context.RECEIVER_NOT_EXPORTED,
         permission: String? = null,
         completionCallback: Runnable? = null,
     ) = apply {
