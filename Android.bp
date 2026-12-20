@@ -269,33 +269,6 @@ quickstep_compose_java_defaults {
     },
 }
 
-android_library {
-    name: "launcher-aosp-tapl",
-    libs: [
-        "framework-statsd.stubs.module_lib",
-    ],
-    static_libs: [
-        "androidx.annotation_annotation",
-        "androidx.test.runner",
-        "androidx.test.rules",
-        "androidx.test.uiautomator_uiautomator",
-        "androidx.preference_preference",
-        "SystemUISharedLib",
-        "//frameworks/libs/systemui:animationlib",
-        "//frameworks/libs/systemui:contextualeducationlib",
-        "launcher-testing-shared",
-    ],
-    srcs: [
-        "tests/tapl/**/*.java",
-        "tests/tapl/**/*.kt",
-        "tests/src_tapl_build_config/**/*.java",
-        "tests/src_tapl_build_config/**/*.kt",
-    ],
-    resource_dirs: [],
-    manifest: "tests/tapl/AndroidManifest.xml",
-    platform_apis: true,
-}
-
 java_library_static {
     name: "launcher_log_protos_lite",
     srcs: [
