@@ -138,6 +138,7 @@ public class LauncherAnimationRunner extends RemoteAnimationRunnerCompat {
         private final Runnable mASyncFinishRunnable;
 
         private Runnable mOnCompleteCallback;
+        private AnimatorSet mAnimator;
         private boolean mFinished = false;
         private boolean mInitialized = false;
 
@@ -187,6 +188,7 @@ public class LauncherAnimationRunner extends RemoteAnimationRunnerCompat {
             }
             mInitialized = true;
             mOnCompleteCallback = onCompleteCallback;
+            mAnimator = animation;
             if (animation == null) {
                 finish();
             } else if (mFinished) {

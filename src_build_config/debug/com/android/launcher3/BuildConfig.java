@@ -17,5 +17,6 @@ package com.android.launcher3;
 
 public final class BuildConfig {
     public static final boolean IS_DEBUG_DEVICE = true;
+    public static final boolean NOTIFICATION_DOTS_ENABLED = true;
     public static final boolean IS_STUDIO_BUILD = false;
 }

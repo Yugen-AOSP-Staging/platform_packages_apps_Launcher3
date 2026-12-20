@@ -221,7 +221,7 @@ constructor(
     private fun onAppIconChanged(model: LauncherModel, event: PackageUserKey) {
         if (event.mPackageName.isNullOrEmpty()) {
             iconCache.clearMemoryCache()
-            model.forceReload()
+            model.forceReload("onAppIconChanged")
             return
         }
         // Update the icon for the calendar package

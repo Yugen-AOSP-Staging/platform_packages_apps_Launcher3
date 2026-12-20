@@ -37,7 +37,8 @@ public final class AxPcModeUtils {
     }
 
     public static boolean isEnabled(Context context) {
-        return Settings.Secure.getInt(context.getContentResolver(), AX_PC_MODE_SETTING, 0) == 1;
+        return AxFeatureFlags.ENABLE_PC_MODE
+                && Settings.Secure.getInt(context.getContentResolver(), AX_PC_MODE_SETTING, 0) == 1;
     }
 
     public static boolean startTasksOverview(Context context) {

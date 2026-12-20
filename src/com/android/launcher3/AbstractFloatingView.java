@@ -138,7 +138,7 @@ public abstract class AbstractFloatingView extends LinearLayout implements Touch
 
     // These view all have particular operation associated with swipe down interaction.
     public static final int TYPE_STATUS_BAR_SWIPE_DOWN_DISALLOW = TYPE_WIDGETS_BOTTOM_SHEET |
-            TYPE_WIDGETS_FULL_SHEET | TYPE_FOLDER_SETTINGS | TYPE_WIDGET_RESIZE_FRAME |
+            TYPE_FOLDER_SETTINGS | TYPE_WIDGET_RESIZE_FRAME |
             TYPE_ON_BOARD_POPUP | TYPE_DISCOVERY_BOUNCE | TYPE_TASK_MENU | TYPE_DRAG_DROP_POPUP;
 
     // Floating views that are exclusive to the taskbar overlay window.

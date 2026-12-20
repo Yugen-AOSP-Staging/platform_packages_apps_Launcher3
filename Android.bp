@@ -448,6 +448,7 @@ android_library {
     // dependency. See b/205278434 for how this can go wrong.
     static_libs: [
         "Launcher3ResLib",
+        "ax_dragonite_common",
         "androidx.room_room-runtime",
         // Compose dep
         "androidx.compose.runtime_runtime",
@@ -491,6 +492,7 @@ android_library {
     static_libs: [
         "SystemUI-statsd",
         "Launcher3ResLib",
+        "ax_dragonite_common",
         "launcher-quickstep_protolog-groups",
         // Compose dep
         "androidx.compose.runtime_runtime",

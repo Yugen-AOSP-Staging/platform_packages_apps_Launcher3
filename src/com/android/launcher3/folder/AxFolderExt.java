@@ -51,7 +51,7 @@ public final class AxFolderExt {
             return false;
         }
         if (view instanceof BubbleTextView && view.getTag() instanceof ItemInfo) {
-            new PopupControllerForAppIcon<Launcher>().show(view);
+            new PopupControllerForAppIcon().show(view);
         }
         return true;
     }

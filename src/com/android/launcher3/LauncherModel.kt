@@ -48,6 +48,7 @@ import com.android.launcher3.model.ModelWriterFactory
 import com.android.launcher3.model.data.WorkspaceItemInfo
 import com.android.launcher3.model.tasks.CacheDataUpdatedTask
 import com.android.launcher3.pm.UserCache
+import com.android.launcher3.util.AxFeatureFlags
 import com.android.launcher3.util.DaggerSingletonTracker
 import com.android.launcher3.util.Executors.MODEL_EXECUTOR
 import com.android.launcher3.util.PackageUserKey
@@ -126,18 +127,22 @@ constructor(
         lifecycle.addCloseable { destroy() }
         modelDelegate.init(this, mBgAllAppsList, mBgDataModel)
         lifecycle.addCloseable(dumpManager.register(this))
-        val sandboxObserver =
-            object : ContentObserver(Handler(Looper.getMainLooper())) {
-                override fun onChange(selfChange: Boolean) {
-                    forceReload()
+        if (AxFeatureFlags.ENABLE_SANDBOX_APP_LOCK) {
+            val sandboxObserver =
+                object : ContentObserver(Handler(Looper.getMainLooper())) {
+                    override fun onChange(selfChange: Boolean) {
+                        forceReload("sandboxConfigChanged")
+                    }
                 }
+            context.contentResolver.registerContentObserver(
+                Settings.Secure.getUriFor(SANDBOX_CONFIG),
+                false,
+                sandboxObserver,
+            )
+            lifecycle.addCloseable {
+                context.contentResolver.unregisterContentObserver(sandboxObserver)
             }
-        context.contentResolver.registerContentObserver(
-            Settings.Secure.getUriFor(SANDBOX_CONFIG),
-            false,
-            sandboxObserver,
-        )
-        lifecycle.addCloseable { context.contentResolver.unregisterContentObserver(sandboxObserver) }
+        }
     }
 
     fun newModelCallbacks() = ModelLauncherCallbacks(this::enqueueModelUpdateTask)

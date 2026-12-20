@@ -152,7 +152,6 @@ public class AllAppsState extends LauncherState {
         return !shouldReduceWorkspaceBlurUsage(launcher) && (targetState == ALL_APPS
                 || targetState == NORMAL);
     }
-    }
 
     @Override
     public int getVisibleElements(LauncherUiState launcherUiState) {

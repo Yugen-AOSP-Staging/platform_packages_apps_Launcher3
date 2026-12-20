@@ -145,16 +145,6 @@ public class AppsDividerView extends View implements FloatingHeaderRow {
                 }
                 previousRow = mRows[i];
             }
-            // This divider is visible only when the row directly above it is visible.
-            FloatingHeaderRow previousRow = null;
-            int dividerIndex = 0;
-            for (int i = 0; i < mRows.length; i++) {
-                if (mRows[i] == this) {
-                    dividerIndex = i;
-                    break;
-                }
-                previousRow = mRows[i];
-            }
             if (previousRow == null || !previousRow.shouldDraw()) {
                 dividerType = DividerType.NONE;
             } else {

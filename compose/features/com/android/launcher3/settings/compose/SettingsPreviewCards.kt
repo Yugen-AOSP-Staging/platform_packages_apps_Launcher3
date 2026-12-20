@@ -273,8 +273,8 @@ private fun rememberLauncherPreviewSpec(context: Context): LauncherPreviewSpec {
         configuration.orientation,
     ) {
         val properties = LauncherAppState.getIDP(context).getDeviceProfile(context)
-            .getDeviceProperties()
-        if (properties.isTablet) {
+            .deviceProperties
+        if (properties.isLargeScreen) {
             LauncherPreviewSpec(
                 aspectRatio = properties.aspectRatio.coerceIn(1.2f, 1.8f),
                 widthFraction = 1f,

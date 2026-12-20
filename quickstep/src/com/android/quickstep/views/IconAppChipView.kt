@@ -126,13 +126,19 @@ constructor(
 
     private val multiValueAlpha: MultiValueAlpha =
         MultiValueAlpha(this, Alpha.entries.size).apply { setUpdateVisibility(true) }
+    @get:JvmName("getContentAlphaProperty")
+    @set:JvmName("setContentAlphaProperty")
     var contentAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.Content)
     var colorTintAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.ColorTint)
+    @get:JvmName("getModalAlphaProperty")
+    @set:JvmName("setModalAlphaProperty")
     var modalAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.Modal)
+    @get:JvmName("getFlexSplitAlphaProperty")
+    @set:JvmName("setFlexSplitAlphaProperty")
     var flexSplitAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.FlexSplit)
     var settledProgressAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.SettledProgress)
-    private var axStackAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.AxStack)
-    private var dismissAlpha by MultiPropertyDelegate(multiValueAlpha, Alpha.Dismiss)
+    private var axStackAlphaProperty by MultiPropertyDelegate(multiValueAlpha, Alpha.AxStack)
+    private var dismissAlphaProperty by MultiPropertyDelegate(multiValueAlpha, Alpha.Dismiss)
 
     private val viewTranslationX: MultiPropertyFactory<View> =
         MultiPropertyFactory(this, VIEW_TRANSLATE_X, INDEX_COUNT_TRANSLATION, SUM_AGGREGATOR)
@@ -249,7 +255,7 @@ constructor(
         menuAnchorView = findViewById(R.id.icon_view_menu_anchor)
     }
 
-    fun setText(text: CharSequence?) {
+    override fun setText(text: CharSequence?) {
         if (text == appTitle?.text) return
         appTitle?.text = text
     }
@@ -415,11 +421,11 @@ constructor(
     }
 
     override fun setAxStackAlpha(alpha: Float) {
-        axStackAlpha = alpha
+        axStackAlphaProperty = alpha
     }
 
     override fun setDismissAlpha(alpha: Float) {
-        dismissAlpha = alpha
+        dismissAlphaProperty = alpha
     }
 
     override fun getDrawableWidth(): Int = iconView?.drawableWidth ?: 0

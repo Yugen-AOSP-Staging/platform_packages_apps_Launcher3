@@ -56,7 +56,7 @@ import com.android.launcher3.allapps.AxSmartDrawerFolderStore
 import com.android.launcher3.allapps.AxSmartDrawerManager
 import com.android.launcher3.allapps.AxSmartDrawerPinnedStore
 import com.android.launcher3.pm.UserCache
-import com.android.launcher3.util.painterResource as drawablePainterResource
+import com.android.launcher3.util.compose.painterResource as drawablePainterResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

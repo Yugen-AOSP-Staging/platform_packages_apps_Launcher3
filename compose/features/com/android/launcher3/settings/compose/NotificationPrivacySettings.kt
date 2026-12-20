@@ -40,7 +40,9 @@ import com.android.launcher3.lineage.trust.TrustAppsActivity
 import com.android.launcher3.notification.NotificationListener
 import com.android.launcher3.settings.NotificationDotsPreference
 import com.android.launcher3.settings.SettingsActivity
+import com.android.launcher3.util.Executors.MAIN_EXECUTOR
 import com.android.launcher3.util.SettingsCache
+import com.android.launcher3.util.Executors.MAIN_EXECUTOR
 import com.android.launcher3.util.SettingsCache.NOTIFICATION_BADGING_URI
 
 @Composable
@@ -97,13 +99,14 @@ private fun rememberNotificationDotsState(context: Context): NotificationDotsSta
     DisposableEffect(context) {
         val settingsCache = SettingsCache.INSTANCE.get(context)
         val update = { state = readNotificationDotsState(context) }
-        val settingsListener = SettingsCache.OnChangeListener { _ -> update() }
         val listenerObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
                 update()
             }
         }
-        settingsCache.register(NOTIFICATION_BADGING_URI, settingsListener)
+        val settingsCloseable = settingsCache
+            .getListenableRef(NOTIFICATION_BADGING_URI)
+            .forEach(MAIN_EXECUTOR) { _ -> update() }
         context.contentResolver.registerContentObserver(
             Settings.Secure.getUriFor(NOTIFICATION_ENABLED_LISTENERS),
             false,
@@ -111,7 +114,7 @@ private fun rememberNotificationDotsState(context: Context): NotificationDotsSta
         )
         update()
         onDispose {
-            settingsCache.unregister(NOTIFICATION_BADGING_URI, settingsListener)
+            settingsCloseable.close()
             context.contentResolver.unregisterContentObserver(listenerObserver)
         }
     }

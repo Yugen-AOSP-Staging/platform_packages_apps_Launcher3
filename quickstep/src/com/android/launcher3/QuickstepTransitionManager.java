@@ -160,6 +160,7 @@ import com.android.launcher3.widget.LauncherAppWidgetHostView;
 import com.android.quickstep.AnimatedSurfaces;
 import com.android.quickstep.HomeVisibilityState;
 import com.android.quickstep.LauncherBackAnimationController;
+import com.android.quickstep.RemoteAnimationTargets;
 import com.android.quickstep.SplitRecentsAnimUtils;
 import com.android.quickstep.SystemUiProxy;
 import com.android.quickstep.TaskViewUtils;
@@ -986,7 +987,7 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
                     surfaceApplier, navBarTarget, dragLayerBounds);
         }
 
-        AnimOpenProperties prop = new AnimOpenProperties(mLauncher.getResources(), mDeviceProfile,
+        AnimOpenProperties prop = new AnimOpenProperties(mLauncher.getResources(),
                 windowTargetBounds, launcherIconBounds, v, dragLayerBounds[0], dragLayerBounds[1],
                 hasSplashScreen, floatingView.isDifferentFromAppIcon());
         int left = prop.cropCenterXStart - prop.cropWidthStart / 2;
@@ -1837,7 +1838,11 @@ public class QuickstepTransitionManager implements OnDeviceProfileChangeListener
             targetRect.set(getDefaultWindowTargetRect());
         }
 
-        boolean useTaskbarHotseatParams = mDeviceProfile.isTaskbarPresent && isInHotseat;
+        boolean isInHotseat = launcherView != null
+                && launcherView.getTag() instanceof ItemInfo info && info.isInHotseat();
+        boolean useTaskbarHotseatParams =
+                mDeviceProfile.getDeviceProperties().getTaskbarConfiguration().isTaskbarPresent()
+                        && isInHotseat;
         RectFSpringAnim anim = useAxAnimation
                 ? AxSpringAnimPlayer.createHomeGestureAnim(
                         mLauncher, mDeviceProfile, closingWindowStartRectF, targetRect,

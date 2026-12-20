@@ -19,6 +19,7 @@ import android.content.Intent
 import androidx.annotation.StringRes
 import com.android.launcher3.R
 import com.android.launcher3.settings.SettingsActivity
+import com.android.launcher3.settings.SettingsUtils
 
 internal object HomeSettingsRoutes {
     const val ROOT = "root"
@@ -58,8 +59,8 @@ internal object HomeSettingsRoutes {
 
     fun fromIntent(intent: Intent): String {
         val args = intent.getBundleExtra(SettingsActivity.EXTRA_FRAGMENT_ARGS)
-        val rootKey = intent.getStringExtra(SettingsActivity.EXTRA_FRAGMENT_ROOT_KEY)
-            ?: args?.getString(SettingsActivity.EXTRA_FRAGMENT_ROOT_KEY)
+        val rootKey = intent.getStringExtra(SettingsUtils.EXTRA_FRAGMENT_ROOT_KEY)
+            ?: args?.getString(SettingsUtils.EXTRA_FRAGMENT_ROOT_KEY)
         fromRootKey(rootKey)?.let { return it }
         val highlightKey = intent.getStringExtra(SettingsActivity.EXTRA_FRAGMENT_HIGHLIGHT_KEY)
             ?: args?.getString(SettingsActivity.EXTRA_FRAGMENT_HIGHLIGHT_KEY)

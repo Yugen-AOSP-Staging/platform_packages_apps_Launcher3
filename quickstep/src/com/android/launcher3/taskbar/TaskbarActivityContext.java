@@ -181,6 +181,8 @@ import com.android.launcher3.testing.shared.TestProtocol;
 import com.android.launcher3.touch.ItemClickHandler;
 import com.android.launcher3.touch.ItemClickHandler.ItemClickProxy;
 import com.android.launcher3.util.ActivityOptionsWrapper;
+import static com.android.launcher3.taskbar.TaskbarManagerImpl.NAV_BAR_IME_URI;
+import com.android.launcher3.util.AxFeatureFlags;
 import com.android.launcher3.util.ApiWrapper;
 import com.android.launcher3.util.ApplicationInfoWrapper;
 import com.android.launcher3.util.AsyncView;
@@ -1144,7 +1146,8 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
     }
 
     public boolean isPcModeEnabled() {
-        return Settings.Secure.getInt(getContentResolver(), "ax_pc_mode", 0) == 1;
+        return AxFeatureFlags.ENABLE_PC_MODE
+                && Settings.Secure.getInt(getContentResolver(), "ax_pc_mode", 0) == 1;
     }
 
     public int getCornerRadius() {

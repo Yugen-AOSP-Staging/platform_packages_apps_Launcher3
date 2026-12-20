@@ -16,8 +16,6 @@
 package com.android.launcher3.allapps;
 
 import static com.android.launcher3.LauncherModel.useModelRepositoryBinding;
-import static com.android.launcher3.Flags.clearScrimOnReset;
-import static com.android.launcher3.Flags.enableExpandingPauseWorkButton;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_BG_OPACITY;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SEARCH_FUZZY_APPS;
 import static com.android.launcher3.LauncherPrefsExt.ALL_APPS_SEARCH_MAX_APPS;
@@ -426,7 +424,6 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
     @Override
     public void onPrefChanged(String key) {
         if (ALL_APPS_BG_OPACITY.getSharedPrefKey().equals(key)) {
-            updateBackgroundVisibility(mActivityContext.getDeviceProfile());
             invalidate();
             invalidateHeader();
         } else if (ALL_APPS_SHOW_SCROLLBAR.getSharedPrefKey().equals(key)) {

@@ -48,8 +48,7 @@ import kotlin.Unit;
  * A {@link Preference} for indicating notification dots status.
  * Also has utility methods for updating UI based on dots status changes.
  */
-public class NotificationDotsPreference extends AxPreference
-        implements SettingsCache.OnChangeListener {
+public class NotificationDotsPreference extends AxPreference {
 
     private boolean mWidgetFrameVisible = false;
 

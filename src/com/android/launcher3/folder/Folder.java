@@ -2129,7 +2129,7 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         }
         if (mClipPath != null) {
             mClipPath.estimateBoundsFromPath();
-            mBlurBounds.set(mClipPath.bounds);
+            mBlurBounds.set(mClipPath.getBounds());
             float minDim = Math.min(mBlurBounds.width(), mBlurBounds.height());
             float fullMin = Math.min(getWidth(), getHeight());
             float iconMin = mFolderIcon != null

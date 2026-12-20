@@ -54,10 +54,6 @@ import com.android.app.tracing.traceSection
 import com.android.internal.jank.Cuj.CUJ_LAUNCHER_APP_LAUNCH_FROM_RECENTS
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.Flags.enableImprovedRecentsLifecycle
-import com.android.launcher3.Flags.enableDesktopExplodedView
-import com.android.launcher3.Flags.enableRefactorDigitalWellbeingToast
-import com.android.launcher3.Flags.enableRefactorTaskContentView
-import com.android.launcher3.Flags.enableRefactorTaskThumbnail
 import com.android.launcher3.LauncherPrefs
 import com.android.launcher3.LauncherPrefsExt
 import com.android.launcher3.R
@@ -824,15 +820,6 @@ constructor(
 
     private var recordedOverlappingRendering = false
 
-    override fun setAlpha(alpha: Float) {
-        super.setAlpha(alpha)
-        val overlapping = hasOverlappingRendering()
-        if (overlapping != recordedOverlappingRendering) {
-            recordedOverlappingRendering = overlapping
-            invalidate()
-        }
-    }
-
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         with(info) {
@@ -1228,7 +1215,6 @@ constructor(
         lockBadgeView?.let { removeView(it) }
         lockBadgeView = null
     }
-    }
 
     private fun applyThumbnailSplashAlpha() {
         val alpha = getSplashAlphaProgress()
@@ -1395,12 +1381,10 @@ constructor(
 
     protected open fun onIconUnloaded(taskContainer: TaskContainer) {
         setIcon(taskContainer.iconView, null)
-        if (enableOverviewIconMenu()) {
-            taskContainer.iconView.setText(null)
-        }
+        taskContainer.iconView.setText(null)
     }
 
-    protected fun setIcon(iconView: TaskViewIcon, icon: Drawable?) {
+    protected fun setIcon(iconView: IconAppChipView, icon: Drawable?) {
         setAxStackIconAlpha(iconView, axStackTransform.getIconAlpha())
         iconView.setDismissAlpha(dismissAlpha)
         with(iconView) {
@@ -1425,30 +1409,6 @@ constructor(
 
     private fun setAxStackIconAlpha(iconView: TaskViewIcon, alpha: Float) {
         iconView.setAxStackAlpha(alpha)
-        if (!enableOverviewIconMenu() && fullscreenProgress >= 1f) {
-            iconView.asView().visibility = INVISIBLE
-        }
-    }
-
-    @JvmOverloads
-    open fun setShouldShowScreenshot(
-        shouldShowScreenshot: Boolean,
-        thumbnailDatas: Map<Int, ThumbnailData?>? = null,
-    ) {
-        if (this.shouldShowScreenshot == shouldShowScreenshot) return
-        this.shouldShowScreenshot = shouldShowScreenshot
-        if (enableRefactorTaskThumbnail()) {
-            return
-        }
-
-        taskContainers.forEach {
-            val thumbnailData = thumbnailDatas?.get(it.task.key.id)
-            if (thumbnailData != null) {
-                it.thumbnailViewDeprecated.setThumbnail(it.task, thumbnailData)
-            } else {
-                it.thumbnailViewDeprecated.refresh()
-            }
-        }
     }
 
     private fun onClick() {
@@ -1861,6 +1821,13 @@ constructor(
         taskContainers.forEach { it.taskContentView.onParentAnimationProgress(settledProgress) }
     }
 
+    /** Returns an animator of settledProgressDismiss with a built-in interpolator. */
+    fun getDismissIconFadeInAnimator(): ObjectAnimator =
+        ObjectAnimator.ofFloat(this, SETTLED_PROGRESS_DISMISS, 1f).apply {
+            duration = FADE_IN_ICON_DURATION
+            interpolator = FADE_IN_ICON_INTERPOLATOR
+        }
+
     fun startIconFadeInOnGestureComplete() {
         if (settledProgressGesture == 1f) {
             return
@@ -2088,16 +2055,6 @@ constructor(
     }
 
     protected open fun onFullscreenProgressChanged(fullscreenProgress: Float) {
-        if (!enableOverviewIconMenu()) {
-            val axStackIconAlpha = axStackTransform.getIconAlpha()
-            taskContainers.forEach {
-                val icon = it.iconView
-                icon.asView().visibility = if (fullscreenProgress < 1) VISIBLE else INVISIBLE
-                if (axStackIconAlpha != 1f) {
-                    setAxStackIconAlpha(icon, axStackIconAlpha)
-                }
-            }
-        }
         taskContainers.forEach { it.overlay.setFullscreenProgress(fullscreenProgress) }
         updateSettledProgressFullscreen(fullscreenProgress)
         if (hasAxStackTransform()) {
@@ -2211,6 +2168,11 @@ constructor(
 
     override fun setAlpha(alpha: Float) {
         super.setAlpha(alpha)
+        val overlapping = hasOverlappingRendering()
+        if (overlapping != recordedOverlappingRendering) {
+            recordedOverlappingRendering = overlapping
+            invalidate()
+        }
         getTaskIcons().forEach { (icon, _) -> icon.contentAlpha = alpha }
     }
 
@@ -2248,8 +2210,13 @@ constructor(
         private val SETTLED_PROGRESS: FloatProperty<TaskView> =
             KFloatProperty(TaskView::settledProgress)
 
+        private val FADE_IN_ICON_INTERPOLATOR = Interpolators.LINEAR
+
         private val SETTLED_PROGRESS_GESTURE: FloatProperty<TaskView> =
             KFloatProperty(TaskView::settledProgressGesture)
+
+        private val SETTLED_PROGRESS_DISMISS: FloatProperty<TaskView> =
+            KFloatProperty(TaskView::settledProgressDismiss)
 
         private val SPLIT_SELECT_TRANSLATION_X: FloatProperty<TaskView> =
             KFloatProperty(TaskView::splitSelectTranslationX)

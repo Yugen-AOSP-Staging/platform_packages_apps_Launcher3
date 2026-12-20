@@ -87,7 +87,6 @@ public class BaseDepthControllerImpl<
 
     // b/291401432
     protected static final String TAG = "BaseDepthController";
-    private static final boolean DEBUG = false;
 
     protected final CONTAINER mContainer;
     /** Property to set the depth for state transition. */
@@ -100,7 +99,7 @@ public class BaseDepthControllerImpl<
     /**
      * Blur radius when completely zoomed out, in pixels.
      */
-    protected final int mMaxBlurRadius;
+    protected int mMaxBlurRadius;
     protected final WallpaperManager mWallpaperManager;
     protected boolean mCrossWindowBlursEnabled;
 
@@ -144,14 +143,14 @@ public class BaseDepthControllerImpl<
      * Info for early wakeup requests to SurfaceFlinger.
      */
     private final EarlyWakeupInfo mEarlyWakeupInfo = new EarlyWakeupInfo();
-    private final LauncherPrefs mLauncherPrefs;
+    private final LauncherPrefs mContainerPrefs;
 
     public BaseDepthControllerImpl(CONTAINER container, ListenableRef<Boolean> blurState) {
         mContainer = container;
         mCrossWindowBlursEnabled = blurState.getValue();
-        mLauncherPrefs = LauncherPrefs.get(container);
+        mContainerPrefs = LauncherPrefs.get(container);
         mMaxBlurRadius = getConfiguredMaxBlurRadius();
-        mLauncherPrefs.addListener(this,
+        mContainerPrefs.addListener(this,
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
                 LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT,
                 LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM);
@@ -216,12 +215,12 @@ public class BaseDepthControllerImpl<
     }
 
     public void destroy() {
-        mLauncherPrefs.removeListener(this,
+        mContainerPrefs.removeListener(this,
                 LauncherPrefsExt.LAUNCHER_BLUR_ENABLED,
                 LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT,
                 LauncherPrefsExt.DISABLE_WALLPAPER_ZOOM);
-        SystemUiProxy.INSTANCE.get(mLauncher)
-                .setLauncherWallpaperZoom(ISystemUiProxy.WP_ZOOM_BASE_DEPTH, 0f);
+        SystemUiProxy.INSTANCE.get(mContainer)
+                .setLauncherWallpaperZoom(SystemUiProxy.WP_ZOOM_BASE_DEPTH, 0f);
     }
 
     public void setWallpaperZoomOverride(float zoom) {
@@ -263,7 +262,7 @@ public class BaseDepthControllerImpl<
                 LauncherPrefsExt.LAUNCHER_BLUR_RADIUS_PCT.get(mContainer),
                 LauncherPrefsExt.LAUNCHER_BLUR_MIN_RADIUS_PCT,
                 LauncherPrefsExt.LAUNCHER_BLUR_MAX_RADIUS_PCT);
-        float maxRadius = AxBlurConfig.getMaxBlurRadiusPx(mLauncher);
+        float maxRadius = AxBlurConfig.getMaxBlurRadiusPx(mContainer);
         return Math.round(maxRadius
                 * radiusPct / (float) LauncherPrefsExt.LAUNCHER_BLUR_MAX_RADIUS_PCT);
     }
@@ -306,7 +305,7 @@ public class BaseDepthControllerImpl<
         }
         float zoom = getWallpaperZoom(depth);
         SystemUiProxy.INSTANCE.get(mContainer)
-                .setLauncherWallpaperZoom(ISystemUiProxy.WP_ZOOM_BASE_DEPTH, zoom);
+                .setLauncherWallpaperZoom(SystemUiProxy.WP_ZOOM_BASE_DEPTH, zoom);
 
         if (!BlurUtils.supportsBlursOnWindows()) {
             return;

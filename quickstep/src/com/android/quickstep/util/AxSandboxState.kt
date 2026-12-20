@@ -15,15 +15,14 @@
  */
 package com.android.quickstep.util
 
-import android.app.AxSandboxManager
 import android.content.Context
 import android.database.ContentObserver
 import android.provider.Settings
 import android.util.Log
-import com.android.internal.app.IAppLockStateListener
 import com.android.launcher3.concurrent.annotations.Ui
 import com.android.launcher3.dagger.ApplicationContext
 import com.android.launcher3.dagger.LauncherAppSingleton
+import com.android.launcher3.util.AxFeatureFlags
 import com.android.launcher3.util.DaggerSingletonTracker
 import java.lang.Runnable
 import java.util.concurrent.ConcurrentHashMap
@@ -39,40 +38,44 @@ constructor(
     @Ui private val uiExecutor: Executor,
     lifecycle: DaggerSingletonTracker,
 ) {
-    private val sandboxManager = context.getSystemService(AxSandboxManager::class.java)
+    private val enabled = AxFeatureFlags.ENABLE_SANDBOX_APP_LOCK
+    private val sandboxManager: Any? =
+        if (enabled) {
+            try {
+                context.getSystemService(Class.forName("android.app.AxSandboxManager"))
+            } catch (t: Throwable) {
+                Log.w(TAG, "AxSandboxManager unavailable", t)
+                null
+            }
+        } else {
+            null
+        }
     private val lockCache = ConcurrentHashMap<String, Boolean>()
     private val listeners = CopyOnWriteArrayList<Runnable>()
 
-    private val lockStateListener = object : IAppLockStateListener.Stub() {
-        override fun onAppLockStateChanged(packageName: String, locked: Boolean) {
-            if (packageName.isBlank()) return
-            lockCache.clear()
-            dispatchChanged()
+    private val configObserver =
+        object : ContentObserver(null) {
+            override fun onChange(selfChange: Boolean) {
+                lockCache.clear()
+                dispatchChanged()
+            }
         }
-    }
-
-    private val configObserver = object : ContentObserver(null) {
-        override fun onChange(selfChange: Boolean) {
-            lockCache.clear()
-            dispatchChanged()
-        }
-    }
 
     init {
-        registerLockListener()
-        context.contentResolver.registerContentObserver(
-            Settings.Secure.getUriFor(AxSandboxManager.SETTING_SANDBOX_CONFIG),
-            false,
-            configObserver,
-        )
-        lifecycle.addCloseable {
-            unregisterLockListener()
-            context.contentResolver.unregisterContentObserver(configObserver)
+        if (enabled) {
+            context.contentResolver.registerContentObserver(
+                Settings.Secure.getUriFor(SETTING_SANDBOX_CONFIG),
+                false,
+                configObserver,
+            )
+            lifecycle.addCloseable {
+                context.contentResolver.unregisterContentObserver(configObserver)
+            }
         }
     }
 
     fun addChangeListener(listener: Runnable) {
-        listeners.addIfAbsent(listener)
+        if (enabled) listeners.addIfAbsent(listener)
     }
 
     fun removeChangeListener(listener: Runnable) {
@@ -80,7 +83,7 @@ constructor(
     }
 
     fun hasAppLock(packageName: String?, userId: Int): Boolean {
-        if (packageName.isNullOrBlank()) return false
+        if (!enabled || packageName.isNullOrBlank()) return false
         val cacheKey = "$packageName:$userId"
         lockCache[cacheKey]?.let { return it }
         val hasLock = getHasAppLock(packageName, userId)
@@ -88,30 +91,17 @@ constructor(
         return hasLock
     }
 
-    private fun registerLockListener() {
-        val manager = sandboxManager ?: return
-        try {
-            manager.registerAppLockStateListener(lockStateListener)
-        } catch (e: RuntimeException) {
-            Log.w(TAG, "registerLockListener failed", e)
-        }
-    }
-
-    private fun unregisterLockListener() {
-        val manager = sandboxManager ?: return
-        try {
-            manager.unregisterAppLockStateListener(lockStateListener)
-        } catch (e: RuntimeException) {
-            Log.w(TAG, "unregisterLockListener failed", e)
-        }
-    }
-
     private fun getHasAppLock(packageName: String, userId: Int): Boolean {
         val manager = sandboxManager ?: return false
         try {
-            return manager.getAppLockState(packageName, userId).hasAppLock()
-        } catch (e: RuntimeException) {
-            Log.w(TAG, "getHasAppLock failed", e)
+            val state =
+                manager.javaClass
+                    .getMethod("getAppLockState", String::class.java, Int::class.javaPrimitiveType)
+                    .invoke(manager, packageName, userId)
+            return state?.javaClass?.getMethod("hasAppLock")?.invoke(state) as? Boolean
+                ?: false
+        } catch (t: Throwable) {
+            Log.w(TAG, "getHasAppLock failed", t)
             return false
         }
     }
@@ -122,5 +112,6 @@ constructor(
 
     private companion object {
         const val TAG = "AxSandboxState"
+        const val SETTING_SANDBOX_CONFIG = "sandbox_config"
     }
 }

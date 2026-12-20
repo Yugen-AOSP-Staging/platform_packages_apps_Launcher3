@@ -19,12 +19,10 @@ package com.android.quickstep;
 import static android.content.Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS;
 import static android.view.Display.DEFAULT_DISPLAY;
 
-import static com.android.launcher3.util.OverviewReleaseFlags.enableGridOnlyOverview;
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_SYSTEM_SHORTCUT_FREE_FORM_TAP;
 import static com.android.launcher3.util.SplitConfigurationOptions.STAGE_POSITION_BOTTOM_OR_RIGHT;
 
 import android.app.ActivityOptions;
-import android.app.FreeformLauncher;
 import android.content.ComponentName;
 import android.graphics.Rect;
 import android.provider.Settings;
@@ -39,6 +37,7 @@ import com.android.launcher3.R;
 import com.android.launcher3.logging.StatsLogManager.LauncherEvent;
 import com.android.launcher3.popup.SystemShortcut;
 import com.android.launcher3.popup.SystemShortcut.AppInfo;
+import com.android.launcher3.util.AxFreeformLauncher;
 import com.android.launcher3.util.InstantAppResolver;
 import com.android.launcher3.util.SplitConfigurationOptions;
 import com.android.launcher3.util.SplitConfigurationOptions.SplitPositionOption;
@@ -202,11 +201,12 @@ public interface TaskShortcutFactory {
             final Task.TaskKey taskKey = mTaskContainer.getTask().key;
             ComponentName component = taskKey.getComponent();
             if (component != null) {
-                FreeformLauncher.launch(component.getPackageName(), component.getClassName());
+                AxFreeformLauncher.launch(mTarget.asContext(),
+                        component.getPackageName(), component.getClassName());
             } else {
                 String packageName = taskKey.getPackageName();
                 if (packageName != null) {
-                    FreeformLauncher.launch(packageName);
+                    AxFreeformLauncher.launch(mTarget.asContext(), packageName);
                 }
             }
             mTarget.getStatsLogManager().logger().withItemInfo(mTaskContainer.getItemInfo())

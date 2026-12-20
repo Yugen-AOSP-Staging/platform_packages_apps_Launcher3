@@ -16,14 +16,12 @@
 
 package com.android.quickstep;
 
-import static com.android.launcher3.Flags.enableRefactorTaskThumbnail;
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_SYSTEM_SHORTCUT_FREE_FORM_TAP;
 import static com.android.quickstep.views.OverviewActionsView.DISABLED_NO_THUMBNAIL;
 import static com.android.quickstep.views.OverviewActionsView.DISABLED_ROTATED;
 import static com.android.quickstep.views.RecentsViewContainer.containerFromContext;
 
 import android.annotation.SuppressLint;
-import android.app.FreeformLauncher;
 import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -43,6 +41,7 @@ import com.android.launcher3.model.StringCache;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.popup.SystemShortcut;
+import com.android.launcher3.util.AxFreeformLauncher;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.Snackbar;
 import com.android.quickstep.recents.domain.usecase.ThumbnailPosition;
@@ -251,11 +250,12 @@ public class TaskOverlayFactory {
             Task task = mTaskContainer.getTask();
             ComponentName component = task.key.getComponent();
             if (component != null) {
-                FreeformLauncher.launch(component.getPackageName(), component.getClassName());
+                AxFreeformLauncher.launch(getTaskView().getContext(),
+                        component.getPackageName(), component.getClassName());
             } else {
                 String packageName = task.key.getPackageName();
                 if (packageName != null) {
-                    FreeformLauncher.launch(packageName);
+                    AxFreeformLauncher.launch(getTaskView().getContext(), packageName);
                 }
             }
             RecentsViewContainer container = containerFromContext(getTaskView().getContext());

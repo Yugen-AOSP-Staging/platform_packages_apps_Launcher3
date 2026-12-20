@@ -264,6 +264,11 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
                 visible ? 1f : 0f);
     }
 
+    /** Alias used by Axion folder/smart-drawer code. */
+    public void setTextVisibility(boolean visible) {
+        setContainerTextVisibility(visible);
+    }
+
     /**
      * Gets the alpha for text inside a BubbleTextView.
      *

@@ -18,7 +18,7 @@ package com.android.launcher3;
 
 import static com.android.launcher3.Flags.enableCursorDrivenWorkflows;
 import static com.android.launcher3.Flags.enableMouseInteractionChanges;
-import static com.android.launcher3.Flags.injectableModelItems;
+import static com.android.launcher3.icons.BitmapInfo.FLAG_THEMED;
 import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_PRIVATESPACE;
 import static com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APPLICATION;
 import static com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT;
@@ -31,6 +31,7 @@ import static com.android.launcher3.util.SplitConfigurationOptions.STAGE_POSITIO
 import static com.android.launcher3.util.SplitConfigurationOptions.STAGE_TYPE_MAIN;
 import static com.android.window.flags.Flags.enableNonDefaultDisplaySplitBugfix;
 
+import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.ActivityOptions;
 import android.app.Person;
@@ -67,6 +68,8 @@ import androidx.annotation.ChecksSdkIntAtLeast;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.WorkerThread;
+import android.util.Pair;
 
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
@@ -75,14 +78,17 @@ import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.ColorDrawable;
-import com.android.launcher3.folder.FolderAdaptiveIcon;
-import com.android.launcher3.PendingAddShortcutInfo;
+import android.graphics.drawable.Drawable;
+import com.android.launcher3.dragndrop.FolderAdaptiveIcon;
+import com.android.launcher3.widget.PendingAddShortcutInfo;
 import com.android.launcher3.deviceprofile.DeviceProperties;
 import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.graphics.TintedDrawableSpan;
 import com.android.launcher3.icons.BitmapInfo;
 import com.android.launcher3.icons.CacheableShortcutInfo;
 import com.android.launcher3.icons.IconShape;
+import com.android.launcher3.icons.cache.CacheLookupFlag;
+import com.android.launcher3.icons.cache.CachedObjectCachingLogic;
 import com.android.launcher3.icons.IconThemeController;
 import com.android.axion.iconloader.AdaptiveIconHelper;
 import com.android.axion.iconprovider.AxIconEngine;
@@ -96,10 +102,12 @@ import com.android.launcher3.shortcuts.ShortcutRequest;
 import com.android.launcher3.testing.shared.ResourceUtils;
 import com.android.launcher3.util.IntArray;
 import com.android.launcher3.util.SplitConfigurationOptions.SplitPositionOption;
+import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.BaseDragLayer;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -679,7 +687,8 @@ public final class Utilities {
             if (info instanceof PendingAddShortcutInfo) {
                 ShortcutConfigActivityInfo activityInfo =
                         ((PendingAddShortcutInfo) info).getActivityInfo(context);
-                mainIcon = activityInfo.getFullResIcon(appState.getIconCache());
+                mainIcon = CachedObjectCachingLogic.loadFullResIcon(
+                        appState.getIconCache(), activityInfo);
             } else if (info.itemType == ITEM_TYPE_APPLICATION) {
                 LauncherActivityInfo activityInfo = context.getSystemService(LauncherApps.class)
                         .resolveActivity(info.getIntent(), info.user);
@@ -689,7 +698,9 @@ public final class Utilities {
                 if (info instanceof ItemInfoWithIcon && info.container == CONTAINER_PRIVATESPACE) {
                     mainIcon = ((ItemInfoWithIcon) info).bitmap.getBadgeDrawable(context, useTheme);
                 } else {
-                    mainIcon = appState.getIconCache().getFullResIcon(activityInfo.getActivityInfo());
+                    mainIcon = appState.getIconProvider().getIcon(
+                            activityInfo.getActivityInfo(),
+                            appState.getInvariantDeviceProfile().fillResIconDpi);
                 }
             } else if (info.itemType == ITEM_TYPE_DEEP_SHORTCUT) {
                 List<ShortcutInfo> siList = ShortcutKey.fromItemInfo(info)
@@ -704,7 +715,8 @@ public final class Utilities {
                     // Only fetch badge if the icon is on workspace
                     if (info.id != ItemInfo.NO_ID && badge == null) {
                         ThemeManager themeManager = ThemeManager.INSTANCE.get(context);
-                        BitmapInfo badgeInfo = appState.getIconCache().getShortcutInfoBadge(si);
+                        BitmapInfo badgeInfo = appState.getIconCache().getShortcutInfoBadge(
+                                si, CacheLookupFlag.DEFAULT_LOOKUP_FLAG.withThemeIcon(useTheme));
                         IconShape shape = themeManager.getIconShapeData().getValue();
 
                         int flags = ThemeManager.INSTANCE.get(context).isIconThemeEnabled()

@@ -501,6 +501,9 @@ constructor(@ApplicationContext private val encryptedContext: Context) {
         @JvmField val ENABLE_COMPOSITION_TRACING = backedUpItem(COMPOSITION_TRACING_PREF_KEY, false)
 
         @JvmField
+        val ALLOW_ROTATION = backedUpItem("pref_allowRotation", false)
+
+        @JvmField
         val FIXED_LANDSCAPE_MODE = backedUpItem(SettingsActivity.FIXED_LANDSCAPE_MODE, false)
 
         @JvmField

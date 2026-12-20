@@ -94,6 +94,7 @@ import com.android.launcher3.statemanager.StatefulActivity;
 import com.android.launcher3.taskbar.TaskbarNavButtonController.TaskbarNavButtonCallbacks;
 import com.android.launcher3.taskbar.customization.TaskbarFeatureEvaluator;
 import com.android.launcher3.taskbar.unfold.NonDestroyableScopedUnfoldTransitionProgressProvider;
+import com.android.launcher3.util.AxFeatureFlags;
 import com.android.launcher3.util.ListenableStream;
 import com.android.launcher3.util.LockedUserState;
 import com.android.launcher3.util.MutableListenableStream;
@@ -455,10 +456,12 @@ public class TaskbarManagerImpl {
                         v -> onSettingChanged(!v, TaskbarActivityContext::isImeNavBarHidden));
         cleanupTasks.addCloseable(getTaskbarUiThread(), navBarImeSafeCloseable);
 
-        var axPcModeSafeCloseable = settingsCache.getListenableRef(AX_PC_MODE)
-                .forEach(getTaskbarUiThread(),
-                        v -> onSettingChanged(v, TaskbarActivityContext::isPcModeEnabled));
-        cleanupTasks.addCloseable(getTaskbarUiThread(), axPcModeSafeCloseable);
+        if (AxFeatureFlags.ENABLE_PC_MODE) {
+            var axPcModeSafeCloseable = settingsCache.getListenableRef(AX_PC_MODE)
+                    .forEach(getTaskbarUiThread(),
+                            v -> onSettingChanged(v, TaskbarActivityContext::isPcModeEnabled));
+            cleanupTasks.addCloseable(getTaskbarUiThread(), axPcModeSafeCloseable);
+        }
 
         SimpleBroadcastReceiver shutdownReceiver = new SimpleBroadcastReceiver(
                 mBaseContext,

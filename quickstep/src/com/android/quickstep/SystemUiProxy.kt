@@ -67,7 +67,6 @@ import com.android.launcher3.dagger.LauncherAppSingleton
 import com.android.launcher3.dagger.LauncherComponentProvider
 import com.android.launcher3.taskbar.bubbles.BubbleActivityStarter
 import com.android.launcher3.util.DaggerSingletonObject
-import com.android.launcher3.dagger.LauncherComponentProvider
 import com.android.launcher3.util.DaggerSingletonTracker
 import com.android.launcher3.util.LooperExecutor
 import com.android.launcher3.util.Preconditions
@@ -497,12 +496,27 @@ constructor(
 
     fun setLauncherWallpaperZoom(owner: Int, zoomOut: Float) {
         executeWithErrorLog({ "Failed call setLauncherWallpaperZoom with args: owner=$owner, zoom=$zoomOut" }) {
-            systemUiProxy?.setLauncherWallpaperZoom(owner, zoomOut)
+            val proxy = systemUiProxy
+            if (proxy != null) {
+                try {
+                    proxy.javaClass
+                        .getMethod(
+                            "setLauncherWallpaperZoom",
+                            Int::class.javaPrimitiveType,
+                            Float::class.javaPrimitiveType,
+                        )
+                        .invoke(proxy, owner, zoomOut)
+                } catch (e: NoSuchMethodException) {
+                    Log.w(TAG, "ISystemUiProxy.setLauncherWallpaperZoom not available", e)
+                } catch (e: ReflectiveOperationException) {
+                    Log.w(TAG, "Failed call setLauncherWallpaperZoom", e)
+                }
+            }
         }
     }
 
     fun setLauncherWallpaperZoom(zoomOut: Float) {
-        setLauncherWallpaperZoom(ISystemUiProxy.WP_ZOOM_APP_ZOOM, zoomOut)
+        setLauncherWallpaperZoom(WP_ZOOM_APP_ZOOM, zoomOut)
     }
 
     fun notifyAccessibilityButtonClicked(displayId: Int) =
@@ -577,7 +591,18 @@ constructor(
 
     fun forceStopPackage(packageName: String, userId: Int) =
         executeWithErrorLog({ "Failed call forceStopPackage" }) {
-            systemUiProxy?.forceStopPackage(packageName, userId)
+            val proxy = systemUiProxy
+            if (proxy != null) {
+                try {
+                    proxy.javaClass
+                        .getMethod("forceStopPackage", String::class.java, Int::class.javaPrimitiveType)
+                        .invoke(proxy, packageName, userId)
+                } catch (e: NoSuchMethodException) {
+                    Log.w(TAG, "ISystemUiProxy.forceStopPackage not available", e)
+                } catch (e: ReflectiveOperationException) {
+                    Log.w(TAG, "Failed call forceStopPackage", e)
+                }
+            }
         }
 
     //
@@ -1539,5 +1564,8 @@ constructor(
 
         private const val MSG_SET_SHELF_HEIGHT = 1
         private const val MSG_SET_LAUNCHER_KEEP_CLEAR_AREA_HEIGHT = 2
+
+        const val WP_ZOOM_APP_ZOOM = 4
+        const val WP_ZOOM_BASE_DEPTH = 5
     }
 }

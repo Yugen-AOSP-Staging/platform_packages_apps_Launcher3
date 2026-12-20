@@ -91,6 +91,9 @@ data class WorkspaceProfile(
      * Return the size in pixels from the corner of one icon to the corner of the next icon after
      * the given amount of columns.
      */
+    fun withIconTextSizePx(iconTextSizePx: Int): WorkspaceProfile =
+        copy(iconTextSizePx = iconTextSizePx)
+
     fun getIconToIconWidthForColumns(columns: Int): Int =
         (columns * cellSize.x + (columns - 1) * cellLayoutBorderSpacePx.x -
             getCellHorizontalSpace())

@@ -80,8 +80,9 @@ public class LauncherIconProvider extends IconProvider {
         mSystemState = mSystemState.withTheme(
                 mThemeManager.getIconState().getThemeCode(),
                 mThemeManager.getIconState().isCircle());
-        mSystemState += AxIconEngine.getSystemState(
-                mContext, mThemeManager.getIconState().toUniqueId());
+        mSystemState = mSystemState.withAdditionalValues(
+                AxIconEngine.getSystemState(
+                        mContext, mThemeManager.getIconState().toUniqueId()));
     }
 
     @Override

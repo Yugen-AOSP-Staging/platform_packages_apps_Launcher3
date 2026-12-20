@@ -63,6 +63,7 @@ import static com.android.launcher3.LauncherState.EDIT_MODE;
 import static com.android.launcher3.LauncherState.FLAG_MULTI_PAGE;
 import static com.android.launcher3.LauncherState.FLAG_WORKSPACE_ICONS_BEING_DRAGGED;
 import static com.android.launcher3.LauncherState.NORMAL;
+import static com.android.launcher3.LauncherState.SPRING_LOADED;
 import static com.android.launcher3.LauncherState.NO_OFFSET;
 import static com.android.launcher3.LauncherState.NO_SCALE;
 import static com.android.launcher3.Utilities.shouldEnableMouseInteractionChanges;
@@ -1368,7 +1369,7 @@ public class Launcher extends StatefulActivity<LauncherState>
 
                 View dropOverView = layout.getChildAt(cellXY[0], cellXY[1]);
                 if (dropOverView instanceof FolderIcon folderIcon
-                        && mWorkspace.addToKnownFolderIfNecessary(folderIcon, dragObject, true)) {
+                        && mWorkspace.addToKnownFolderIfNecessary(folderIcon, view, dragObject, true)) {
                     return;
                 }
             } else {

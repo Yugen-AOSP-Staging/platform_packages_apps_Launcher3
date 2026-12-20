@@ -69,6 +69,9 @@ data class DeviceProfile(
     val taskbarProfile: TaskbarProfile,
 ) {
 
+    fun withWorkspaceProfile(profile: WorkspaceProfile): DeviceProfile =
+        copy(workspaceProfile = profile)
+
     val maxAllAppsRowCount: Int
         /**
          * Return maximum of all apps row count displayed on screen. Note that 1) Partially

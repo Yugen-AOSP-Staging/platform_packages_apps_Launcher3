@@ -173,7 +173,6 @@ public class OverviewState extends LauncherState {
         return LauncherPrefsExt.applyRecentsOverviewScrimOpacity(
                 launcher, Themes.getAttrColor(launcher, R.attr.overviewScrimColor));
     }
-    }
 
     @Override
     public boolean displayOverviewTasksAsGrid(DeviceProfile deviceProfile) {

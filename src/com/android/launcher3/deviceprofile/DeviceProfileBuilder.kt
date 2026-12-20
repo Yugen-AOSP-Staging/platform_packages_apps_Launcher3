@@ -394,8 +394,10 @@ class DeviceProfileBuilder(
             dropTargetProfile = dropTargetProfile,
             taskbarProfile = taskbarProfile,
         )
-        return AxAllAppsDisplayPrefs.INSTANCE.get(context)
-            .applyToDeviceProfile(context, deviceProfile)
+        val withAllAppsPrefs =
+            AxAllAppsDisplayPrefs.INSTANCE.get(context)
+                .applyToDeviceProfile(context, deviceProfile)
+        return inv.applyWorkspaceDisplayPrefs(context, withAllAppsPrefs)
     }
 
     private data object DefaultScaleProvider : ViewScaleProvider {

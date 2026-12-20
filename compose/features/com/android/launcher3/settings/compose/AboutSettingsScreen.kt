@@ -53,7 +53,7 @@ import com.android.axion.compose.preferences.BasePreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.util.PackageManagerUtils
 import com.android.launcher3.R
-import com.android.launcher3.util.painterResource as drawablePainterResource
+import com.android.launcher3.util.compose.painterResource as drawablePainterResource
 
 @Composable
 internal fun AboutScreen() {

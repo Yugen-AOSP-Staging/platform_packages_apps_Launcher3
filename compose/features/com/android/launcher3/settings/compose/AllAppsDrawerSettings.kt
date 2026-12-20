@@ -191,7 +191,7 @@ private fun miniIllustrationAccent(selected: Boolean, alpha: Float) =
 internal fun AllAppsDrawerScreen(onNavigate: (String) -> Unit) {
     val context = LocalContext.current
     val defaultColumns = remember(context) {
-        LauncherAppState.getIDP(context).getDeviceProfile(context).numShownAllAppsColumns
+        LauncherAppState.getIDP(context).getDeviceProfile(context).allAppsProfile.numShownAllAppsColumns
     }
     val layoutPreference = rememberLauncherPreference(LauncherPrefsExt.ALL_APPS_DRAWER_LAYOUT_MODE)
     val opacityPreference = rememberLauncherPreference(

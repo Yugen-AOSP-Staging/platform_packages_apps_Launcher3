@@ -31,6 +31,7 @@ import static com.android.launcher3.LauncherPrefsExt.WORKSPACE_TABLET_PORTRAIT_H
 import android.content.Context;
 
 import com.android.launcher3.dagger.LauncherAppSingleton;
+import com.android.launcher3.deviceprofile.WorkspaceProfile;
 
 import java.util.List;
 
@@ -95,8 +96,17 @@ public final class AxWorkspaceDisplayPrefs extends AxPreferenceFeature {
         profile.numSearchContainerColumns = Math.min(profile.numSearchContainerColumns,
                 profile.numColumns);
         profile.iconSize = scale(profile.iconSize, getPercent(context, WORKSPACE_ICON_SCALE), 0f);
-        profile.iconTextSize = scale(profile.iconTextSize,
-                getPercent(context, WORKSPACE_LABEL_SCALE), 1f);
+    }
+
+    public DeviceProfile applyToDeviceProfile(Context context, DeviceProfile deviceProfile) {
+        WorkspaceProfile profile = deviceProfile.getWorkspaceProfile();
+        int labelPercent = getPercent(context, WORKSPACE_LABEL_SCALE);
+        int newSize = Math.max(1,
+                Math.round(profile.getIconTextSizePx() * labelPercent / (float) DEFAULT_PERCENT));
+        if (newSize == profile.getIconTextSizePx()) {
+            return deviceProfile;
+        }
+        return deviceProfile.withWorkspaceProfile(profile.withIconTextSizePx(newSize));
     }
 
     public boolean usesOrientationSpecificGrid(InvariantDeviceProfile profile) {

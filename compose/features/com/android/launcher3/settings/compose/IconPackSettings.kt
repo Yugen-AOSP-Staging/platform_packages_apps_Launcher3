@@ -80,7 +80,6 @@ import com.android.launcher3.R
 import com.android.launcher3.graphics.ThemeManager
 import com.android.axion.iconloader.ThemedIconSettings
 import com.android.launcher3.icons.IconChangeTracker
-import com.android.axion.iconloader.ThemedIconSettings
 import com.android.launcher3.icons.LauncherIcons
 import com.android.axion.iconprovider.customicon.IconPackDrawableResolver
 import com.android.axion.iconprovider.customicon.IconPackEnumerator
@@ -88,7 +87,7 @@ import com.android.axion.iconprovider.customicon.IconPackInfo
 import com.android.axion.iconprovider.customicon.IconPackPreferenceStore
 import com.android.launcher3.shapes.ShapesProvider
 import com.android.launcher3.util.Executors.MODEL_EXECUTOR
-import com.android.launcher3.util.painterResource as drawablePainter
+import com.android.launcher3.util.compose.painterResource as drawablePainter
 
 @Composable
 internal fun IconSettingsScreen() {

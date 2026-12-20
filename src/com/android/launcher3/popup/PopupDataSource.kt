@@ -117,8 +117,6 @@ class AppWidgetSystemShortcuts @Inject constructor(private val activity: Activit
                 as? LauncherAppWidgetProviderInfo ?: return null
         return if (widgetInfo.isReconfigurable) listOf(widgetSettingsPopupData) else null
     }
-    }
-    }
 
     companion object {
         private const val TAG = "AppWidgetSystemShortcuts"

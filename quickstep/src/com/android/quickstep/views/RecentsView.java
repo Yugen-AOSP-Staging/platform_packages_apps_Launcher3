@@ -2537,7 +2537,6 @@ public abstract class RecentsView<
         }
         mRecentsViewModel.updateVisibleTasks(mUtils.getVisibleTaskIds());
     }
-    }
 
     public void startHome() {
         startHome(mContainer.isStarted(), /* onHomeAnimationComplete= */ null);

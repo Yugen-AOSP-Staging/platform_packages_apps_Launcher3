@@ -631,9 +631,9 @@ public class PreviewBackground extends DelegatedCellDrawing {
         }
 
         RectF bounds = getBoundsAtScale(scale);
-        addShapeToPathInBounds(mPath.path, bounds, scale);
+        addShapeToPathInBounds(mPath.getPath(), bounds, scale);
         mPath.setBounds(bounds.left, bounds.top, bounds.right, bounds.bottom);
-        mPath.cornerRadius = getCornerRadius(getShape(), bounds, scale);
+        mPath.setCornerRadius(getCornerRadius(getShape(), bounds, scale));
         return mPath;
     }
 

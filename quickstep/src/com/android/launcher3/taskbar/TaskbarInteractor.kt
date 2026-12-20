@@ -199,8 +199,6 @@ class TaskbarInteractor(private val taskbarUIController: TaskbarUIController) {
                 ViewUtils.postFrameDrawn(rootView) { callbackExecutor.execute(callback) }
             }
             true
-            }
-            true
         } else {
             false
         }

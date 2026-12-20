@@ -665,4 +665,8 @@ public class InvariantDeviceProfile {
          */
         void onIdpChanged(boolean modelPropertiesChanged);
     }
+
+    public DeviceProfile applyWorkspaceDisplayPrefs(Context context, DeviceProfile dp) {
+        return mWorkspaceDisplayPrefs.applyToDeviceProfile(context, dp);
+    }
 }

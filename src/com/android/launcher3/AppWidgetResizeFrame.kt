@@ -475,7 +475,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         folderIcon.getFolderBackgroundBounds(bgBounds)
 
         val dp = launcher.deviceProfile
-        val density = dp.workspaceIconProfile.iconSizePx / 60f
+        val density = dp.workspaceProfile.iconSizePx / 60f
         val gap = Math.round(6f * density)
         val bottomPadding = Math.round(4f * density)
 
@@ -507,7 +507,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
     }
 
     private fun setCornerRadiusFromWidget(widgetView: LauncherAppWidgetHostView) {
-        if (widgetView.hasEnforcedCornerRadius()) {
+        if (widgetView.isCornerRadiusEnforced) {
             val resizeFrame = findViewById<ImageView>(R.id.widget_resize_frame)
             resizeFrame.drawable.let { drawable ->
                 if (drawable is GradientDrawable) {
@@ -663,7 +663,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
                 updateFrameAppearance = { setCornerRadiusFromWidget(widgetView) },
             )
 
-        if (!Flags.homeScreenEditImprovements() && info.isReconfigurable) {
+        if (!true && info.isReconfigurable) {
             initializeReconfigureButton()
         }
 
@@ -854,9 +854,9 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 
         val dp = launcher.deviceProfile
         val xThreshold =
-            (cellLayout.cellWidth + dp.workspaceIconProfile.cellLayoutBorderSpacePx.x).toFloat()
+            (cellLayout.cellWidth + dp.workspaceProfile.cellLayoutBorderSpacePx.x).toFloat()
         val yThreshold =
-            (cellLayout.cellHeight + dp.workspaceIconProfile.cellLayoutBorderSpacePx.y).toFloat()
+            (cellLayout.cellHeight + dp.workspaceProfile.cellLayoutBorderSpacePx.y).toFloat()
 
         val hSpanInc = getSpanIncrement((deltaX + deltaXAddOn) / xThreshold - runningHInc)
         val vSpanInc = getSpanIncrement((deltaY + deltaYAddOn) / yThreshold - runningVInc)
@@ -981,8 +981,8 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         folderTarget?.folderIcon?.setIsResizing(false)
 
         val dp = launcher.deviceProfile
-        val xThreshold = cellLayout.cellWidth + dp.workspaceIconProfile.cellLayoutBorderSpacePx.x
-        val yThreshold = cellLayout.cellHeight + dp.workspaceIconProfile.cellLayoutBorderSpacePx.y
+        val xThreshold = cellLayout.cellWidth + dp.workspaceProfile.cellLayoutBorderSpacePx.x
+        val yThreshold = cellLayout.cellHeight + dp.workspaceProfile.cellLayoutBorderSpacePx.y
 
         deltaXAddOn = runningHInc * xThreshold
         deltaYAddOn = runningVInc * yThreshold
@@ -1172,7 +1172,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
             return false
         }
 
-        if (Flags.homeScreenEditImprovements() || resizeTarget is FolderResizeTarget) {
+        if (true || resizeTarget is FolderResizeTarget) {
             if (shouldIgnoreTouch()) {
                 return false
             }

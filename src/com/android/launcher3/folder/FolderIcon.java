@@ -320,6 +320,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         super(context, attrs);
 
         mLongPressHelper = new CheckLongPressHelper(this);
+        mPreviewItemManager = new PreviewItemManager(this);
         mCustomEventsTouchHandler = new CustomEventsTouchHandler(this, (event) -> {
             int action = event.getActionMasked();
             switch (action) {
@@ -356,7 +357,6 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             return true;
         }, this::shouldIgnoreTouchDown);
         mPreviewLayoutRule = new ClippedFolderIconLayoutRule();
-        mPreviewItemManager = new PreviewItemManager(this);
         mPrefListener = key -> {
             if (SHOW_DESKTOP_LABELS.getSharedPrefKey().equals(key)
                     || SHOW_DRAWER_LABELS.getSharedPrefKey().equals(key)) {
