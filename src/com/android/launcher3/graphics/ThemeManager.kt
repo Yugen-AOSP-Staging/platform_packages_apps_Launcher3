@@ -21,6 +21,7 @@ import android.content.res.Resources
 import androidx.annotation.AnyThread
 import com.android.launcher3.LauncherPrefChangeListener
 import com.android.launcher3.LauncherPrefs
+import com.android.launcher3.LauncherPrefsExt
 import com.android.launcher3.LauncherPrefs.Companion.backedUpItem
 import com.android.launcher3.R
 import com.android.launcher3.concurrent.annotations.Ui
@@ -106,13 +107,36 @@ constructor(
         lifecycle.addCloseable(overlayChangeHandler.addCallback { verifyIconState() })
 
         val prefListener = LauncherPrefChangeListener {
-            if (it == PREF_ICON_SHAPE.sharedPrefKey) verifyIconState()
+            when (it) {
+                PREF_ICON_SHAPE.sharedPrefKey -> verifyIconState()
+                LauncherPrefsExt.THEMED_ICONS_ENABLED.sharedPrefKey -> syncThemedIconState()
+            }
         }
-        prefs.addListener(prefListener, PREF_ICON_SHAPE)
+        prefs.addListener(
+            prefListener,
+            PREF_ICON_SHAPE,
+            LauncherPrefsExt.THEMED_ICONS_ENABLED,
+        )
         lifecycle.addCloseable(themePreference.forEach(mainExecutor) { verifyIconState() })
+        syncThemedIconState()
         lifecycle.addCloseable {
-            prefs.removeListener(prefListener, PREF_ICON_SHAPE)
+            prefs.removeListener(
+                prefListener,
+                PREF_ICON_SHAPE,
+                LauncherPrefsExt.THEMED_ICONS_ENABLED,
+            )
             iconState.closeController()
+        }
+    }
+
+    private fun syncThemedIconState() {
+        if (!prefs.has(LauncherPrefsExt.THEMED_ICONS_ENABLED)) {
+            prefs.put(LauncherPrefsExt.THEMED_ICONS_ENABLED, isMonoThemeEnabled)
+            return
+        }
+        val enabled = prefs.get(LauncherPrefsExt.THEMED_ICONS_ENABLED)
+        if (enabled != isMonoThemeEnabled) {
+            isMonoThemeEnabled = enabled
         }
     }
 
@@ -222,6 +246,9 @@ constructor(
         val fileShape: ShapeDelegate,
     ) {
         val iconShapeInfo = IconShapeInfo.fromPath(iconShape.getPath(), DEFAULT_PATH_SIZE_INT)
+        val folderShapeInfo = IconShapeInfo.fromPath(folderShape.getPath(), DEFAULT_PATH_SIZE_INT)
+
+        fun toUniqueId() = "$themeCode,$isCircle"
     }
 
     private fun IconState.closeController() {
